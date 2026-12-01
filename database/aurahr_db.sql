@@ -109,6 +109,7 @@ CREATE TABLE `attendances` (
   `koordinat_gps` VARCHAR(140) DEFAULT '-6.2249, 106.8096 • SCBD Jakarta (38m)',
   `catatan_kerja` VARCHAR(255) DEFAULT NULL,
   `foto_bukti` LONGTEXT DEFAULT NULL,
+  `foto_keluar` LONGTEXT DEFAULT NULL,
   PRIMARY KEY (`id_absensi`),
   KEY `idx_att_emp` (`id_karyawan`),
   CONSTRAINT `fk_att_emp` FOREIGN KEY (`id_karyawan`) REFERENCES `employees` (`id_karyawan`)
@@ -222,23 +223,36 @@ INSERT INTO `employees` (`id_karyawan`, `nip`, `nama_lengkap`, `email`, `no_tele
 ('EMP-011', 'AUR-0288', 'Linda Kusuma, C.A.',      'linda.kusuma@aurahr.id',   '0811-3009-0288', 'Perempuan', '2021-09-01', 'Tetap',     1, 17500000.00, 3500000.00, 'FIN', 'POS-FINL'),
 ('EMP-012', 'AUR-0305', 'Bagas Mahendra',          'bagas.mahendra@aurahr.id', '0856-7712-0305', 'Laki-laki', '2023-02-10', 'Nonaktif',  0,  8200000.00, 1200000.00, 'OPS', 'POS-FWS');
 
--- Password default demo: password123 (disimpan sebagai contoh hash/demo)
+-- Password default demo: password123 (seluruh personel memiliki akun akses sesuai role)
 INSERT INTO `user_accounts` (`id_user`, `id_karyawan`, `nip`, `email_login`, `password_hash`, `role_akses`, `status_akun`, `login_terakhir`) VALUES
 ('ACC-01', 'EMP-001', 'AUR-0001', 'arya.pratama@aurahr.id',   'password123', 'SUPER_ADMIN', 1, '2026-11-26 08:10:00'),
 ('ACC-02', 'EMP-002', 'AUR-0021', 'siti.rahma@aurahr.id',     'password123', 'HR',          1, '2026-11-26 07:58:00'),
 ('ACC-03', 'EMP-006', 'AUR-0156', 'dewi.anggraini@aurahr.id', 'password123', 'HR',          1, '2026-11-25 17:12:00'),
 ('ACC-04', 'EMP-003', 'AUR-0108', 'budi.santoso@aurahr.id',   'password123', 'KARYAWAN',    1, '2026-11-26 07:56:00'),
 ('ACC-05', 'EMP-004', 'AUR-0115', 'nadia.putri@aurahr.id',    'password123', 'KARYAWAN',    1, '2026-11-26 08:04:00'),
-('ACC-06', 'EMP-012', 'AUR-0305', 'bagas.mahendra@aurahr.id', 'password123', 'KARYAWAN',    0, '2026-10-12 09:00:00');
+('ACC-06', 'EMP-005', 'AUR-0142', 'rizky.wijaya@aurahr.id',   'password123', 'KARYAWAN',    1, NULL),
+('ACC-07', 'EMP-007', 'AUR-0189', 'fajar.nugroho@aurahr.id',  'password123', 'KARYAWAN',    1, NULL),
+('ACC-08', 'EMP-008', 'AUR-0210', 'dimas.putra@aurahr.id',    'password123', 'KARYAWAN',    1, NULL),
+('ACC-09', 'EMP-009', 'AUR-0234', 'clarissa.tan@aurahr.id',   'password123', 'KARYAWAN',    1, NULL),
+('ACC-10', 'EMP-010', 'AUR-0267', 'hendra.gunawan@aurahr.id', 'password123', 'KARYAWAN',    1, NULL),
+('ACC-11', 'EMP-011', 'AUR-0288', 'linda.kusuma@aurahr.id',   'password123', 'KARYAWAN',    1, NULL),
+('ACC-12', 'EMP-012', 'AUR-0305', 'bagas.mahendra@aurahr.id', 'password123', 'KARYAWAN',    0, '2026-10-12 09:00:00');
 
-INSERT INTO `attendances` (`id_absensi`, `id_karyawan`, `tanggal`, `jam_masuk`, `jam_keluar`, `mode_kerja`, `status_hadir`) VALUES
-('ATT-01', 'EMP-003', '2026-11-26', '07:56:00', NULL,       'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu'),
-('ATT-02', 'EMP-003', '2026-11-25', '07:52:00', '17:08:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu'),
-('ATT-03', 'EMP-003', '2026-11-24', '08:00:00', '17:15:00', 'Hybrid / Remote',            'Hadir Tepat Waktu');
+INSERT INTO `attendances` (`id_absensi`, `id_karyawan`, `tanggal`, `jam_masuk`, `jam_keluar`, `mode_kerja`, `status_hadir`, `koordinat_gps`, `catatan_kerja`) VALUES
+('ATT-01', 'EMP-003', '2026-11-30', '07:55:10', '17:06:22', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (32m)', 'Pengembangan antarmuka modul portal karyawan'),
+('ATT-02', 'EMP-001', '2026-11-30', '07:48:00', '17:30:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (18m)', 'Evaluasi arsitektur keamanan sistem RBAC'),
+('ATT-03', 'EMP-002', '2026-11-30', '07:52:15', '17:12:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (25m)', 'Rekonsiliasi presensi & kuota cuti bulanan'),
+('ATT-04', 'EMP-004', '2026-11-30', '08:02:40', '17:10:15', 'Hybrid / Remote',            'Hadir Tepat Waktu', '-6.2741, 106.7382 • Bintaro (Remote GPS)', 'Finalisasi komponen sistem desain UI/UX'),
+('ATT-05', 'EMP-006', '2026-11-30', '07:58:30', '17:05:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (29m)', 'Administrasi kontrak & dokumen SDM'),
+('ATT-06', 'EMP-007', '2026-11-30', '07:50:12', '17:15:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (22m)', 'Verifikasi anggaran payroll departemen'),
+('ATT-07', 'EMP-009', '2026-11-30', '08:04:00', '17:18:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (40m)', 'Kampanye pemasaran kuartal akhir tahun'),
+('ATT-08', 'EMP-011', '2026-11-30', '07:45:00', '17:20:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (15m)', 'Otorisasi laporan pajak & PPh21'),
+('ATT-09', 'EMP-003', '2026-11-27', '07:56:00', '17:08:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (34m)', 'Integrasi modul dashboard & API presensi'),
+('ATT-10', 'EMP-003', '2026-11-26', '07:52:00', '17:05:00', 'WFO - Kantor Pusat Jakarta', 'Hadir Tepat Waktu', '-6.2249, 106.8096 • SCBD Jakarta (41m)', 'Optimasi komponen tabel Data Master');
 
 INSERT INTO `leave_requests` (`id_cuti`, `id_karyawan`, `jenis_cuti`, `tgl_mulai`, `tgl_selesai`, `jumlah_hari`, `alasan`, `status_approval`) VALUES
-('LV-101', 'EMP-003', 'Cuti Tahunan', '2026-12-02', '2026-12-04', 3, 'Acara pernikahan adik kandung di Bandung',           'Pending'),
-('LV-102', 'EMP-004', 'Izin Sakit',   '2026-11-28', '2026-11-29', 2, 'Kontrol kesehatan & surat rujukan dokter terlampir', 'Pending'),
+('LV-101', 'EMP-003', 'Cuti Tahunan', '2026-12-03', '2026-12-05', 3, 'Acara pernikahan adik kandung di Bandung',           'Pending'),
+('LV-102', 'EMP-004', 'Izin Sakit',   '2026-12-01', '2026-12-02', 2, 'Kontrol kesehatan & surat rujukan dokter terlampir', 'Pending'),
 ('LV-103', 'EMP-005', 'Cuti Tahunan', '2026-12-10', '2026-12-11', 2, 'Keperluan administrasi keluarga',                    'Pending'),
 ('LV-100', 'EMP-003', 'Cuti Tahunan', '2026-10-14', '2026-10-16', 3, 'Liburan keluarga kuartal III',                       'Approved'),
 ('LV-099', 'EMP-007', 'Cuti Khusus',  '2026-11-04', '2026-11-05', 2, 'Pendampingan persalinan istri',                      'Approved');

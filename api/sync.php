@@ -76,6 +76,40 @@ try {
     $pdo->exec("ALTER TABLE attendances ADD COLUMN IF NOT EXISTS catatan_kerja VARCHAR(255) DEFAULT NULL");
     $pdo->exec("ALTER TABLE attendances ADD COLUMN IF NOT EXISTS foto_bukti LONGTEXT DEFAULT NULL");
     $pdo->exec("ALTER TABLE attendances ADD COLUMN IF NOT EXISTS foto_keluar LONGTEXT DEFAULT NULL");
+    $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS akun_tersinkron TINYINT(1) NOT NULL DEFAULT 0");
+    $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS status_akun_sinkron TINYINT(1) NOT NULL DEFAULT 0");
+
+    // Pastikan seluruh karyawan di tabel employees otomatis memiliki akun login (satu kali sinkronisasi tanpa menimpa role yang sudah diatur)
+    $unsyncedEmps = $pdo->query("SELECT id_karyawan, nip, email, status_aktif FROM employees WHERE akun_tersinkron = 0 ORDER BY nip ASC")->fetchAll();
+    if ($unsyncedEmps) {
+        $chkAccStmt = $pdo->prepare("SELECT id_user FROM user_accounts WHERE id_karyawan = ? OR nip = ? OR email_login = ? LIMIT 1");
+        $insAccStmt = $pdo->prepare("INSERT INTO user_accounts (id_user, id_karyawan, nip, email_login, password_hash, role_akses, status_akun) VALUES (?, ?, ?, ?, 'password123', 'KARYAWAN', ?)");
+        $linkAccStmt = $pdo->prepare("UPDATE user_accounts SET id_karyawan = COALESCE(id_karyawan, ?), status_akun = ? WHERE nip = ? OR email_login = ?");
+        $markEmpStmt = $pdo->prepare("UPDATE employees SET akun_tersinkron = 1, status_akun_sinkron = 1 WHERE id_karyawan = ?");
+        foreach ($unsyncedEmps as $ue) {
+            $chkAccStmt->execute([$ue['id_karyawan'], $ue['nip'], $ue['email']]);
+            if (!$chkAccStmt->fetch()) {
+                $accSuffix = preg_replace('/[^A-Za-z0-9]/', '', (string)$ue['nip']) ?: strtoupper(substr(uniqid(), -5));
+                $newAccId = 'ACC-' . substr($accSuffix, -10);
+                $insAccStmt->execute([$newAccId, $ue['id_karyawan'], $ue['nip'], $ue['email'], (int)$ue['status_aktif']]);
+            } else {
+                $linkAccStmt->execute([$ue['id_karyawan'], (int)$ue['status_aktif'], $ue['nip'], $ue['email']]);
+            }
+            $markEmpStmt->execute([$ue['id_karyawan']]);
+        }
+    }
+
+    // Pastikan status_akun pada user_accounts konsisten 100% dengan status_aktif pada employees
+    $unsyncedStatus = $pdo->query("SELECT id_karyawan FROM employees WHERE status_akun_sinkron = 0 LIMIT 1")->fetch();
+    if ($unsyncedStatus) {
+        $pdo->exec("
+            UPDATE user_accounts u
+            JOIN employees e ON u.id_karyawan = e.id_karyawan OR u.nip = e.nip
+            SET u.id_karyawan = e.id_karyawan,
+                u.status_akun = CASE WHEN e.status_kontrak = 'Nonaktif' OR e.status_aktif = 0 THEN 0 ELSE 1 END
+        ");
+        $pdo->exec("UPDATE employees SET status_akun_sinkron = 1");
+    }
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS otp_requests (
             id_otp VARCHAR(24) NOT NULL PRIMARY KEY,
@@ -233,10 +267,17 @@ if ($method === 'GET') {
             u.password_hash AS password,
             u.role_akses AS role,
             u.login_terakhir AS lastLoginRaw,
-            u.status_akun AS active
+            u.status_akun AS active,
+            COALESCE(d.nama_dept, '-') AS dept,
+            COALESCE(p.nama_jabatan, '') AS position,
+            COALESCE(e.no_telepon, '') AS phone
         FROM user_accounts u
-        LEFT JOIN employees e ON u.id_karyawan = e.id_karyawan
-        ORDER BY u.id_user ASC
+        LEFT JOIN employees e ON u.id_karyawan = e.id_karyawan OR u.nip = e.nip
+        LEFT JOIN departments d ON e.id_dept = d.id_dept
+        LEFT JOIN positions p ON e.id_jabatan = p.id_jabatan
+        ORDER BY
+            FIELD(u.role_akses, 'SUPER_ADMIN', 'HR', 'KARYAWAN'),
+            u.nip ASC
     ";
     $accRows = $pdo->query($accSql)->fetchAll();
     $accounts = array_map(static function ($u) {
@@ -249,6 +290,9 @@ if ($method === 'GET') {
             'role'      => $u['role'],
             'lastLogin' => formatLastLogin($u['lastLoginRaw']),
             'active'    => ((int)$u['active']) === 1,
+            'dept'      => $u['dept'],
+            'position'  => $u['position'],
+            'phone'     => $u['phone'],
         ];
     }, $accRows);
 
@@ -262,10 +306,18 @@ if ($method === 'GET') {
             no_wa AS phone,
             kode_otp AS code,
             status_otp AS status,
+            UNIX_TIMESTAMP(created_at) * 1000 AS createdTs,
             DATE_FORMAT(created_at, '%d %b %Y, %H:%i WIB') AS requestedAt
         FROM otp_requests
-        ORDER BY created_at DESC
-        LIMIT 30
+        ORDER BY
+            CASE
+                WHEN status_otp = 'Pending' THEN 0
+                WHEN status_otp = 'Sent' THEN 1
+                ELSE 2
+            END ASC,
+            created_at DESC,
+            id_otp DESC
+        LIMIT 100
     ")->fetchAll();
 
     $holidayRows = $pdo->query("
@@ -320,7 +372,7 @@ if ($method === 'POST') {
                         UPDATE employees
                         SET nip = ?, nama_lengkap = ?, email = ?, no_telepon = ?, jenis_kelamin = ?,
                             tanggal_masuk = ?, status_kontrak = ?, status_aktif = ?, gaji_pokok = ?,
-                            tunjangan = ?, id_dept = ?, id_jabatan = ?
+                            tunjangan = ?, id_dept = ?, id_jabatan = ?, akun_tersinkron = 1
                         WHERE id_karyawan = ?
                     ');
                     $upd->execute([
@@ -329,13 +381,15 @@ if ($method === 'POST') {
                         $activeInt, (float)$p['baseSalary'], (float)($p['allowance'] ?? 0),
                         $deptId, $posId, $empId
                     ]);
+                    $updAcc = $pdo->prepare('UPDATE user_accounts SET nip = ?, email_login = ?, status_akun = ? WHERE id_karyawan = ?');
+                    $updAcc->execute([$p['nip'], $p['email'], $activeInt, $empId]);
                 } else {
                     if ($empId === '') $empId = 'EMP-' . strtoupper(substr(uniqid(), -6));
                     $ins = $pdo->prepare('
                         INSERT INTO employees
                         (id_karyawan, nip, nama_lengkap, email, no_telepon, jenis_kelamin, tanggal_masuk,
-                         status_kontrak, status_aktif, gaji_pokok, tunjangan, id_dept, id_jabatan)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         status_kontrak, status_aktif, gaji_pokok, tunjangan, id_dept, id_jabatan, akun_tersinkron)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
                     ');
                     $ins->execute([
                         $empId, $p['nip'], $p['name'], $p['email'], $p['phone'] ?? '',
@@ -357,6 +411,8 @@ if ($method === 'POST') {
             }
 
             case 'deleteEmployee': {
+                $delAcc = $pdo->prepare('DELETE FROM user_accounts WHERE id_karyawan = ?');
+                $delAcc->execute([$p['id'] ?? '']);
                 $stmt = $pdo->prepare('DELETE FROM employees WHERE id_karyawan = ?');
                 $stmt->execute([$p['id'] ?? '']);
                 jsonOut(['ok' => true]);
@@ -455,8 +511,24 @@ if ($method === 'POST') {
             }
 
             case 'toggleAccountActive': {
+                $newStatus = !empty($p['active']) ? 1 : 0;
+                $accId = (string)($p['id'] ?? '');
                 $stmt = $pdo->prepare('UPDATE user_accounts SET status_akun = ? WHERE id_user = ?');
-                $stmt->execute([!empty($p['active']) ? 1 : 0, $p['id'] ?? '']);
+                $stmt->execute([$newStatus, $accId]);
+
+                // Sinkronkan juga status_aktif & status_kontrak di tabel employees agar konsisten di seluruh modul
+                $accRowStmt = $pdo->prepare('SELECT id_karyawan, nip FROM user_accounts WHERE id_user = ? LIMIT 1');
+                $accRowStmt->execute([$accId]);
+                $accRow = $accRowStmt->fetch();
+                if ($accRow) {
+                    if ($newStatus === 0) {
+                        $updEmp = $pdo->prepare("UPDATE employees SET status_aktif = 0, status_kontrak = 'Nonaktif' WHERE id_karyawan = ? OR nip = ?");
+                        $updEmp->execute([$accRow['id_karyawan'] ?? '', $accRow['nip'] ?? '']);
+                    } else {
+                        $updEmp = $pdo->prepare("UPDATE employees SET status_aktif = 1, status_kontrak = CASE WHEN status_kontrak = 'Nonaktif' THEN 'Tetap' ELSE status_kontrak END WHERE id_karyawan = ? OR nip = ?");
+                        $updEmp->execute([$accRow['id_karyawan'] ?? '', $accRow['nip'] ?? '']);
+                    }
+                }
                 jsonOut(['ok' => true]);
             }
 
@@ -468,10 +540,10 @@ if ($method === 'POST') {
 
             case 'createOtpRequest': {
                 $userId = (string)($p['userId'] ?? '');
-                // Batalkan permintaan OTP lama yang belum selesai untuk akun yang sama
+                // Tandai permintaan OTP sebelumnya yang belum selesai sebagai kedaluwarsa/digantikan agar riwayat tetap tersimpan
                 if ($userId !== '') {
-                    $delOld = $pdo->prepare("DELETE FROM otp_requests WHERE id_user = ? AND status_otp IN ('Pending', 'Sent')");
-                    $delOld->execute([$userId]);
+                    $expOld = $pdo->prepare("UPDATE otp_requests SET status_otp = 'Rejected' WHERE id_user = ? AND status_otp IN ('Pending', 'Sent')");
+                    $expOld->execute([$userId]);
                 }
                 $ins = $pdo->prepare("
                     INSERT INTO otp_requests (id_otp, id_user, nip, nama_user, email_user, no_wa, kode_otp, status_otp)

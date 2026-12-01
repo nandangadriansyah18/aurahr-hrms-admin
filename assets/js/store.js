@@ -126,34 +126,34 @@
     leaveRequests: [
       {
         id: 'LV-101', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product',
-        type: 'Cuti Tahunan', startDate: '2026-12-02', endDate: '2026-12-04', days: 3,
-        reason: 'Acara pernikahan adik kandung di Bandung', status: 'Pending'
+        type: 'Cuti Tahunan', startDate: '2026-12-03', endDate: '2026-12-05', days: 3,
+        reason: 'Acara pernikahan adik kandung di Bandung', status: 'Pending', createdDate: '2026-12-01'
       },
       {
         id: 'LV-102', nip: 'AUR-0115', employeeName: 'Nadia Kusuma Putri', dept: 'Engineering & Product',
-        type: 'Izin Sakit', startDate: '2026-11-28', endDate: '2026-11-29', days: 2,
-        reason: 'Kontrol kesehatan & surat rujukan dokter terlampir', status: 'Pending'
+        type: 'Izin Sakit', startDate: '2026-12-01', endDate: '2026-12-02', days: 2,
+        reason: 'Kontrol kesehatan & surat rujukan dokter terlampir', status: 'Pending', createdDate: '2026-12-01'
       },
       {
         id: 'LV-103', nip: 'AUR-0142', employeeName: 'Rizky Pratama Wijaya', dept: 'Sales & Marketing',
         type: 'Cuti Tahunan', startDate: '2026-12-10', endDate: '2026-12-11', days: 2,
-        reason: 'Keperluan administrasi keluarga', status: 'Pending'
+        reason: 'Keperluan administrasi keluarga', status: 'Pending', createdDate: '2026-12-01'
       },
       {
         id: 'LV-100', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product',
         type: 'Cuti Tahunan', startDate: '2026-10-14', endDate: '2026-10-16', days: 3,
-        reason: 'Liburan keluarga kuartal III', status: 'Approved'
+        reason: 'Liburan keluarga kuartal III', status: 'Approved', createdDate: '2026-10-10'
       },
       {
         id: 'LV-099', nip: 'AUR-0189', employeeName: 'Fajar Nugroho, S.E.', dept: 'Finance & Legal',
         type: 'Cuti Khusus', startDate: '2026-11-04', endDate: '2026-11-05', days: 2,
-        reason: 'Pendampingan persalinan istri', status: 'Approved'
+        reason: 'Pendampingan persalinan istri', status: 'Approved', createdDate: '2026-11-01'
       }
     ],
     essAttendances: [
-      { id: 'ATT-01', nip: 'AUR-0108', date: '2026-11-26', checkIn: '07:56:12 WIB', checkOut: null, mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (34m)', note: 'Integrasi modul dashboard & API presensi' },
-      { id: 'ATT-02', nip: 'AUR-0108', date: '2026-11-25', checkIn: '07:52:00 WIB', checkOut: '17:08:00 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (41m)', note: 'Optimasi komponen tabel Data Master' },
-      { id: 'ATT-03', nip: 'AUR-0108', date: '2026-11-24', checkIn: '08:00:00 WIB', checkOut: '17:15:00 WIB', mode: 'Hybrid / Work From Home', status: 'Hadir Tepat Waktu', gps: '-6.2741, 106.7382 • Bintaro (Remote GPS)', note: 'Code review & sinkronisasi desain UI' }
+      { id: 'ATT-01', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-11-30', checkIn: '07:55:10 WIB', checkOut: '17:06:22 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (32m)', note: 'Pengembangan antarmuka modul portal karyawan', photo: null, photoOut: null },
+      { id: 'ATT-09', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-11-27', checkIn: '07:56:00 WIB', checkOut: '17:08:00 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (34m)', note: 'Integrasi modul dashboard & API presensi', photo: null, photoOut: null },
+      { id: 'ATT-10', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-11-26', checkIn: '07:52:00 WIB', checkOut: '17:05:00 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (41m)', note: 'Optimasi komponen tabel Data Master', photo: null, photoOut: null }
     ],
     accounts: [
       { id: 'ACC-01', nip: 'AUR-0001', name: 'Arya Pratama, S.Kom', email: 'arya.pratama@aurahr.id', password: 'password123', role: 'SUPER_ADMIN', lastLogin: 'Hari ini, 08:10 WIB', active: true },
@@ -161,7 +161,13 @@
       { id: 'ACC-03', nip: 'AUR-0156', name: 'Dewi Anggraini, S.H.', email: 'dewi.anggraini@aurahr.id', password: 'password123', role: 'HR', lastLogin: 'Kemarin, 17:12 WIB', active: true },
       { id: 'ACC-04', nip: 'AUR-0108', name: 'Budi Santoso, S.T.', email: 'budi.santoso@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: 'Hari ini, 07:56 WIB', active: true },
       { id: 'ACC-05', nip: 'AUR-0115', name: 'Nadia Kusuma Putri', email: 'nadia.putri@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: 'Hari ini, 08:04 WIB', active: true },
-      { id: 'ACC-06', nip: 'AUR-0288', name: 'Bagas Mahendra', email: 'bagas.mahendra@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: '12 Okt 2026', active: false }
+      { id: 'ACC-06', nip: 'AUR-0142', name: 'Rizky Pratama Wijaya', email: 'rizky.wijaya@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: 'Belum pernah login', active: true },
+      { id: 'ACC-07', nip: 'AUR-0189', name: 'Fajar Nugroho, S.E.', email: 'fajar.nugroho@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: 'Belum pernah login', active: true },
+      { id: 'ACC-08', nip: 'AUR-0210', name: 'Dimas Aditya Putra', email: 'dimas.putra@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: 'Belum pernah login', active: true },
+      { id: 'ACC-09', nip: 'AUR-0234', name: 'Clarissa Tanuwijaya', email: 'clarissa.tan@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: 'Belum pernah login', active: true },
+      { id: 'ACC-10', nip: 'AUR-0267', name: 'Hendra Gunawan', email: 'hendra.gunawan@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: 'Belum pernah login', active: true },
+      { id: 'ACC-11', nip: 'AUR-0288', name: 'Linda Kusuma, C.A.', email: 'linda.kusuma@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: 'Belum pernah login', active: true },
+      { id: 'ACC-12', nip: 'AUR-0305', name: 'Bagas Mahendra', email: 'bagas.mahendra@aurahr.id', password: 'password123', role: 'KARYAWAN', lastLogin: '12 Okt 2026', active: false }
     ],
     otpRequests: [],
     holidays: [
@@ -207,9 +213,30 @@
       parsed.holidays = parsed.holidays || clone(SEED_DATA.holidays);
       let repaired = false;
       if (Array.isArray(parsed.employees)) {
+        parsed.accounts = Array.isArray(parsed.accounts) ? parsed.accounts : [];
         parsed.employees.forEach((e, idx) => {
           if (!e.id) {
             e.id = 'EMP-FIX-' + String(e.nip || idx).replace(/\W+/g, '');
+            repaired = true;
+          }
+          if (!e._accSynced) {
+            const hasAcc = parsed.accounts.some(a =>
+              String(a.nip || '').toUpperCase() === String(e.nip || '').toUpperCase() ||
+              String(a.email || '').toLowerCase() === String(e.email || '').toLowerCase()
+            );
+            if (!hasAcc && e.nip && e.email) {
+              parsed.accounts.push({
+                id: 'ACC-' + String(e.nip).replace(/\W+/g, ''),
+                nip: e.nip,
+                name: e.name,
+                email: e.email,
+                password: 'password123',
+                role: 'KARYAWAN',
+                lastLogin: 'Belum pernah login',
+                active: e.active !== false
+              });
+            }
+            e._accSynced = true;
             repaired = true;
           }
         });
@@ -327,7 +354,18 @@
       if (payload.id) {
         const idx = db.employees.findIndex(e => e.id === payload.id);
         if (idx !== -1) {
-          db.employees[idx] = Object.assign({}, db.employees[idx], payload);
+          const oldNip = db.employees[idx].nip;
+          const oldEmail = db.employees[idx].email;
+          db.employees[idx] = Object.assign({}, db.employees[idx], payload, { _accSynced: true });
+          const acc = (db.accounts || []).find(a =>
+            a.nip === oldNip || String(a.email || '').toLowerCase() === String(oldEmail || '').toLowerCase()
+          );
+          if (acc) {
+            acc.nip = db.employees[idx].nip;
+            acc.name = db.employees[idx].name;
+            acc.email = db.employees[idx].email;
+            acc.active = db.employees[idx].active !== false;
+          }
           saveDB(db);
           pushToPhp('saveEmployee', db.employees[idx]);
           return { mode: 'edit', employee: db.employees[idx] };
@@ -364,6 +402,10 @@
 
     deleteEmployee(id) {
       const db = loadDB();
+      const target = db.employees.find(e => e.id === id);
+      if (target && Array.isArray(db.accounts)) {
+        db.accounts = db.accounts.filter(a => a.nip !== target.nip);
+      }
       db.employees = db.employees.filter(e => e.id !== id);
       saveDB(db);
       pushToPhp('deleteEmployee', { id });
@@ -460,7 +502,22 @@
 
     /* ---------------- SUPER ADMIN RBAC & DEPARTMENTS ---------------- */
     getAccounts() {
-      return loadDB().accounts;
+      const db = loadDB();
+      const empByNip = new Map((db.employees || []).map(e => [String(e.nip || '').toUpperCase(), e]));
+      const roleOrder = { SUPER_ADMIN: 0, HR: 1, KARYAWAN: 2 };
+      return (db.accounts || []).map(acc => {
+        const emp = empByNip.get(String(acc.nip || '').toUpperCase());
+        return Object.assign({}, acc, {
+          dept: acc.dept && acc.dept !== '-' ? acc.dept : (emp ? emp.dept : '-'),
+          position: acc.position || (emp ? emp.position : ''),
+          phone: acc.phone || (emp ? emp.phone : '')
+        });
+      }).sort((a, b) => {
+        const ra = roleOrder[a.role] ?? 9;
+        const rb = roleOrder[b.role] ?? 9;
+        if (ra !== rb) return ra - rb;
+        return String(a.nip || '').localeCompare(String(b.nip || ''));
+      });
     },
 
     updateAccountRole(accId, newRole) {
@@ -479,6 +536,15 @@
       const acc = db.accounts.find(a => a.id === accId);
       if (acc) {
         acc.active = !acc.active;
+        const emp = (db.employees || []).find(e => String(e.nip || '').toUpperCase() === String(acc.nip || '').toUpperCase());
+        if (emp) {
+          emp.active = acc.active;
+          if (!acc.active) {
+            emp.contract = 'Nonaktif';
+          } else if (emp.contract === 'Nonaktif') {
+            emp.contract = 'Tetap';
+          }
+        }
         saveDB(db);
         pushToPhp('toggleAccountActive', { id: accId, active: acc.active });
       }
@@ -609,12 +675,26 @@
 
     getOtpRequests() {
       const db = loadDB();
-      return db.otpRequests || [];
+      const statusWeight = { Pending: 0, Sent: 1, Completed: 2, Rejected: 3 };
+      return (db.otpRequests || []).slice().sort((a, b) => {
+        const wa = statusWeight[a.status] ?? 9;
+        const wb = statusWeight[b.status] ?? 9;
+        if (wa !== wb) return wa - wb;
+        const ta = Number(a.createdTs || 0);
+        const tb = Number(b.createdTs || 0);
+        if (ta && tb && ta !== tb) return tb - ta;
+        return 0;
+      });
     },
 
     createOtpRequest({ userId, nip, name, email, phone }) {
       const db = loadDB();
-      db.otpRequests = (db.otpRequests || []).filter(o => !(o.userId === userId && (o.status === 'Pending' || o.status === 'Sent')));
+      db.otpRequests = (db.otpRequests || []).map(o => {
+        if (o.userId === userId && (o.status === 'Pending' || o.status === 'Sent')) {
+          return Object.assign({}, o, { status: 'Rejected' });
+        }
+        return o;
+      });
       const code = String(Math.floor(100000 + Math.random() * 900000));
       const now = new Date();
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -627,6 +707,7 @@
         phone: String(phone || '').trim(),
         code,
         status: 'Pending',
+        createdTs: now.getTime(),
         requestedAt: `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`
       };
       db.otpRequests.unshift(reqItem);
@@ -705,7 +786,7 @@
     getDepartmentsWithCounts() {
       const db = loadDB();
       return db.departments.map(d => {
-        const emps = db.employees.filter(e => e.dept === d.name && e.active);
+        const emps = db.employees.filter(e => e.dept === d.name && e.active && e.contract !== 'Nonaktif');
         const totalBase = emps.reduce((s, e) => s + Number(e.baseSalary || 0), 0);
         const totalAllow = emps.reduce((s, e) => s + Number(e.allowance || 0), 0);
         const avgAtt = emps.length

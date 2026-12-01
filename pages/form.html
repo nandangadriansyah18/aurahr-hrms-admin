@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Form Tambah / Edit Karyawan — AuraHR Enterprise</title>
+  <title>Form Tambah / Edit Karyawan â€” AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261201d" />
 </head>
 <body data-base=".." data-page="form">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -27,11 +27,11 @@
       <nav class="sidebar__nav" id="sidebarNavContainer"></nav>
 
       <div class="sidebar__footer">
-        <div class="cutoff-widget">
-          <div class="cutoff-widget__label">Cutoff Payroll</div>
-          <div class="cutoff-widget__date">25 Nov 2026 • 4 Hari Lagi</div>
+        <a href="./laporan.html" class="cutoff-widget">
+          <div class="cutoff-widget__label">Batas Cutoff Gaji</div>
+          <div class="cutoff-widget__date">25 Des 2026 â€¢ Hitung Mundur</div>
           <div class="cutoff-widget__bar"><div class="cutoff-widget__fill"></div></div>
-        </div>
+        </a>
         <button type="button" class="btn btn--glass" data-action="logout" style="width:100%;justify-content:flex-start;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           <span>Keluar Sesi</span>
@@ -77,13 +77,13 @@
       <main class="content-area">
         <section class="page-header">
           <div>
-            <p class="page-header__eyebrow">03 / DIREKTORI PEGAWAI • FORMULIR INTERAKTIF</p>
+            <p class="page-header__eyebrow">03 / DIREKTORI PEGAWAI â€¢ FORMULIR INTERAKTIF</p>
             <h1 class="page-header__title" id="formMainTitle">Tambah Data Karyawan Baru</h1>
             <p class="page-header__subtitle">Lengkapi profil identitas, penempatan organisasi, dan paket remunerasi dengan validasi JavaScript real-time.</p>
           </div>
           <div class="page-header__actions">
             <span class="badge badge--info" id="formModeBadge">Mode: Registrasi Baru</span>
-            <a href="./data-master.html" class="btn btn--glass">← Kembali ke Direktori</a>
+            <a href="./data-master.html" class="btn btn--glass">â† Kembali ke Direktori</a>
           </div>
         </section>
 
@@ -160,7 +160,7 @@
               <div class="form-group" id="grpDept">
                 <label for="empDept" class="form-label">Departemen <span class="req">*</span></label>
                 <select id="empDept" class="form-control" required>
-                  <option value="">— Pilih Departemen —</option>
+                  <option value="">â€” Pilih Departemen â€”</option>
                   <option value="Engineering & Product">Engineering &amp; Product</option>
                   <option value="Sales & Marketing">Sales &amp; Marketing</option>
                   <option value="Operations & Logistik">Operations &amp; Logistik</option>
@@ -264,14 +264,14 @@
       </main>
 
       <footer class="app-footer">
-        <span>&copy; 2026 <strong>AuraHR Enterprise</strong> — Sistem Informasi Kepegawaian &amp; SDM Terpadu.</span>
+        <span>&copy; 2026 <strong>AuraHR Enterprise</strong> â€” Sistem Informasi Kepegawaian &amp; SDM Terpadu.</span>
         <span>Formulir CRUD &amp; Real-time JS Validation</span>
       </footer>
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261128i"></script>
-  <script src="../assets/js/app.js?v=20261128i"></script>
+  <script src="../assets/js/store.js?v=20261201d"></script>
+  <script src="../assets/js/app.js?v=20261201d"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
@@ -352,7 +352,7 @@
         const val = fNip.value.trim().toUpperCase();
         const formatOk = /^AUR-\d{3,5}$/.test(val);
         const duplicate = AuraStore.getEmployees().some(e => e.nip.toUpperCase() === val && e.id !== fId.value);
-        if (!formatOk) return setFieldState('grpNip', fNip, false, 'Format NIP wajib AUR- diikuti 3–5 digit angka.');
+        if (!formatOk) return setFieldState('grpNip', fNip, false, 'Format NIP wajib AUR- diikuti 3â€“5 digit angka.');
         if (duplicate) return setFieldState('grpNip', fNip, false, 'Kode NIP sudah digunakan oleh pegawai lain.');
         return setFieldState('grpNip', fNip, true);
       }
@@ -447,7 +447,7 @@
 
       document.addEventListener('DOMContentLoaded', () => {
         const depts = AuraStore.getDepartmentsWithCounts();
-        fDept.innerHTML = '<option value="">— Pilih Departemen —</option>' + depts.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+        fDept.innerHTML = '<option value="">â€” Pilih Departemen â€”</option>' + depts.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
         initFormMode();
       });
     })();

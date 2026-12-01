@@ -402,6 +402,49 @@
       }
     }
 
+    // Hydrate Dynamic Payroll Cutoff Widget (tanggal 25 setiap bulan)
+    document.querySelectorAll('.cutoff-widget').forEach(widget => {
+      const labelEl = widget.querySelector('.cutoff-widget__label');
+      const dateEl = widget.querySelector('.cutoff-widget__date');
+      const fillEl = widget.querySelector('.cutoff-widget__fill');
+      if (!labelEl || !dateEl || !/cutoff/i.test(labelEl.textContent)) return;
+
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      let targetCutoff = new Date(today.getFullYear(), today.getMonth(), 25);
+      let prevCutoff = new Date(today.getFullYear(), today.getMonth() - 1, 25);
+      if (today > targetCutoff) {
+        prevCutoff = targetCutoff;
+        targetCutoff = new Date(today.getFullYear(), today.getMonth() + 1, 25);
+      }
+
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const daysLeft = Math.round((targetCutoff - today) / msPerDay);
+      const cycleDays = Math.max(1, Math.round((targetCutoff - prevCutoff) / msPerDay));
+      const elapsedDays = cycleDays - daysLeft;
+      const pct = Math.min(100, Math.max(10, Math.round((elapsedDays / cycleDays) * 100)));
+
+      const dateText = `${targetCutoff.getDate()} ${months[targetCutoff.getMonth()]} ${targetCutoff.getFullYear()}`;
+      const countdownText = daysLeft === 0 ? 'Hari Ini!' : `${daysLeft} Hari Lagi`;
+
+      labelEl.textContent = 'Batas Cutoff Gaji';
+      dateEl.textContent = `${dateText} • ${countdownText}`;
+      if (fillEl) {
+        fillEl.style.width = `${pct}%`;
+      }
+      widget.setAttribute(
+        'title',
+        `Batas tutup buku absensi & cuti periode ini (${dateText}). Klik untuk buka Laporan & Payroll.`
+      );
+
+      const kpiCutoffBadge = document.getElementById('kpiCutoffBadge');
+      if (kpiCutoffBadge) {
+        kpiCutoffBadge.textContent = `On Track • Cutoff ${targetCutoff.getDate()} ${months[targetCutoff.getMonth()]}`;
+      }
+    });
+
     // Logout Buttons
     document.querySelectorAll('[data-action="logout"]').forEach(btn => {
       btn.addEventListener('click', (e) => {
