@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laporan &amp; Rekapitulasi SDM â€” AuraHR Enterprise</title>
+  <title>Laporan &amp; Rekapitulasi SDM — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261201d" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261202a" />
 </head>
 <body data-base=".." data-page="laporan">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -29,7 +29,7 @@
       <div class="sidebar__footer">
         <a href="./laporan.html" class="cutoff-widget">
           <div class="cutoff-widget__label">Batas Cutoff Gaji</div>
-          <div class="cutoff-widget__date">25 Des 2026 â€¢ Hitung Mundur</div>
+          <div class="cutoff-widget__date">25 Des 2026 • Hitung Mundur</div>
           <div class="cutoff-widget__bar"><div class="cutoff-widget__fill"></div></div>
         </a>
         <button type="button" class="btn btn--glass" data-action="logout" style="width:100%;justify-content:flex-start;">
@@ -102,7 +102,7 @@
 
           <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <select id="periodSelect" class="form-control" style="width:auto;font-weight:600;">
-              <option value="today" selected>ðŸ“… Hari Ini</option>
+              <option value="today" selected>📅 Hari Ini</option>
               <option value="yesterday">Kemarin</option>
               <option value="week">7 Hari Terakhir</option>
               <option value="2026-12">Bulan: Desember 2026</option>
@@ -152,7 +152,7 @@
         <section class="glass-card">
           <div class="section-head">
             <div>
-              <h2 class="section-head__title" id="reportTableHeading">Rekapitulasi Konsolidasi Per Departemen â€” November 2026</h2>
+              <h2 class="section-head__title" id="reportTableHeading">Rekapitulasi Konsolidasi Per Departemen — November 2026</h2>
               <p class="section-head__sub">Dokumen resmi HR &amp; Finance AuraHR Enterprise (otomatis terhitung dari basis data kepegawaian aktif).</p>
             </div>
             <span class="badge badge--active">Siap Cetak A4</span>
@@ -170,19 +170,19 @@
           <div class="signature-grid">
             <div class="signature-box">
               <div class="signature-box__role">Dibuat Oleh (HR Specialist)</div>
-              <div class="signature-box__stamp">âœ“ Tervalidasi Digital</div>
+              <div class="signature-box__stamp">✓ Tervalidasi Digital</div>
               <div class="signature-box__name">Siti Rahmawati, S.Psi</div>
               <div class="mono" style="font-size:0.72rem;color:var(--text-secondary);">NIP: AUR-0021</div>
             </div>
             <div class="signature-box">
               <div class="signature-box__role">Verifikasi Anggaran (Finance Lead)</div>
-              <div class="signature-box__stamp">âœ“ Approved Payroll</div>
+              <div class="signature-box__stamp">✓ Approved Payroll</div>
               <div class="signature-box__name">Linda Kusuma, C.A.</div>
               <div class="mono" style="font-size:0.72rem;color:var(--text-secondary);">NIP: AUR-0288</div>
             </div>
             <div class="signature-box">
               <div class="signature-box__role">Disahkan Oleh (Executive / Admin)</div>
-              <div class="signature-box__stamp">âœ“ Signed Enclave</div>
+              <div class="signature-box__stamp">✓ Signed Enclave</div>
               <div class="signature-box__name">Arya Pratama, S.Kom</div>
               <div class="mono" style="font-size:0.72rem;color:var(--text-secondary);">NIP: AUR-0001</div>
             </div>
@@ -191,14 +191,14 @@
       </main>
 
       <footer class="app-footer">
-        <span>&copy; 2026 <strong>AuraHR Enterprise</strong> â€” Sistem Informasi Kepegawaian &amp; SDM Terpadu.</span>
-        <span>Laporan Eksekutif â€¢ Mendukung Cetak PDF / Print Bersih</span>
+        <span>&copy; 2026 <strong>AuraHR Enterprise</strong> — Sistem Informasi Kepegawaian &amp; SDM Terpadu.</span>
+        <span>Laporan Eksekutif • Mendukung Cetak PDF / Print Bersih</span>
       </footer>
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261201d"></script>
-  <script src="../assets/js/app.js?v=20261201d"></script>
+  <script src="../assets/js/store.js?v=20261202a"></script>
+  <script src="../assets/js/app.js?v=20261202a"></script>
   <script>
     (function () {
       function toLocalIso(d = new Date()) {
@@ -233,7 +233,7 @@
           return { label: `Kemarin (${AuraApp.formatDateIndo(yIso)})`, workDays: 1, matchAtt: d => d === yIso, matchLeave: l => (l.startDate <= yIso && l.endDate >= yIso) || l.createdDate === yIso };
         }
         if (val === 'week') {
-          return { label: `7 Hari Terakhir (${AuraApp.formatDateIndo(wIso)} â€“ ${AuraApp.formatDateIndo(tIso)})`, workDays: 5, matchAtt: d => d >= wIso && d <= tIso, matchLeave: l => (l.startDate <= tIso && l.endDate >= wIso) || (l.createdDate >= wIso && l.createdDate <= tIso) };
+          return { label: `7 Hari Terakhir (${AuraApp.formatDateIndo(wIso)} – ${AuraApp.formatDateIndo(tIso)})`, workDays: 5, matchAtt: d => d >= wIso && d <= tIso, matchLeave: l => (l.startDate <= tIso && l.endDate >= wIso) || (l.createdDate >= wIso && l.createdDate <= tIso) };
         }
         if (val === 'custom') {
           const c = customReportDate;
@@ -285,7 +285,7 @@
         const tfoot = document.getElementById('reportTfoot');
 
         if (currentTab === 'dept') {
-          document.getElementById('reportTableHeading').textContent = `Rekapitulasi Konsolidasi Per Departemen â€” ${ctx.label}`;
+          document.getElementById('reportTableHeading').textContent = `Rekapitulasi Konsolidasi Per Departemen — ${ctx.label}`;
           let depts = AuraStore.getDepartmentsWithCounts().map(d => {
             const dEmps = allEmps.filter(e => e.dept === d.name);
             const dAtt = dEmps.length
@@ -345,7 +345,7 @@
             </tr>
           `;
         } else {
-          document.getElementById('reportTableHeading').textContent = `Rincian Remunerasi & Kehadiran Per Pegawai â€” ${ctx.label}`;
+          document.getElementById('reportTableHeading').textContent = `Rincian Remunerasi & Kehadiran Per Pegawai — ${ctx.label}`;
           let emps = scopedEmps;
 
           thead.innerHTML = `

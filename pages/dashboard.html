@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard SDM â€” AuraHR Enterprise</title>
+  <title>Dashboard SDM — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261201d" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261202a" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body data-base=".." data-page="dashboard">
@@ -30,7 +30,7 @@
       <div class="sidebar__footer">
         <a href="./laporan.html" class="cutoff-widget">
           <div class="cutoff-widget__label">Batas Cutoff Gaji</div>
-          <div class="cutoff-widget__date">25 Des 2026 â€¢ Hitung Mundur</div>
+          <div class="cutoff-widget__date">25 Des 2026 • Hitung Mundur</div>
           <div class="cutoff-widget__bar"><div class="cutoff-widget__fill"></div></div>
         </a>
         <button type="button" class="btn btn--glass" data-action="logout" style="width:100%;justify-content:flex-start;">
@@ -146,7 +146,7 @@
             </div>
             <div class="stat-card__value" id="kpiPayrollTotal">Rp 0</div>
             <div class="stat-card__meta">
-              <span class="badge badge--info" id="kpiCutoffBadge">On Track â€¢ Cutoff 25 Des</span>
+              <span class="badge badge--info" id="kpiCutoffBadge">On Track • Cutoff 25 Des</span>
             </div>
           </article>
         </section>
@@ -155,7 +155,7 @@
         <section class="glass-card" id="companyHolidaySection" style="border-color:rgba(79,70,229,0.2);">
           <div class="section-head" style="align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
-              <h2 class="section-head__title">ðŸ“… Jadwal Hari Libur &amp; Pengumuman Resmi Perusahaan</h2>
+              <h2 class="section-head__title">📅 Jadwal Hari Libur &amp; Pengumuman Resmi Perusahaan</h2>
               <p class="section-head__sub" id="holidaySectionSub">Informasi libur nasional, cuti bersama, dan pengumuman operasional untuk seluruh karyawan.</p>
             </div>
             <button type="button" class="btn btn--sm btn--primary" id="addHolidayBtn" style="display:none;">+ Tetapkan Hari Libur / Pengumuman</button>
@@ -204,7 +204,7 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <select id="leavePeriodSelect" class="form-control" style="width:auto;padding:6px 11px;font-size:0.78rem;font-weight:600;">
-                <option value="today" selected>ðŸ“… Hari Ini</option>
+                <option value="today" selected>📅 Hari Ini</option>
                 <option value="yesterday">Kemarin</option>
                 <option value="week">7 Hari Terakhir</option>
                 <option value="month">30 Hari Terakhir</option>
@@ -247,7 +247,7 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <select id="attPeriodSelect" class="form-control" style="width:auto;padding:6px 11px;font-size:0.78rem;font-weight:600;">
-                <option value="today" selected>ðŸ“… Hari Ini</option>
+                <option value="today" selected>📅 Hari Ini</option>
                 <option value="yesterday">Kemarin</option>
                 <option value="week">7 Hari Terakhir</option>
                 <option value="month">30 Hari Terakhir</option>
@@ -277,14 +277,14 @@
       </main>
 
       <footer class="app-footer">
-        <span>&copy; 2026 <strong>AuraHR Enterprise</strong> â€” Sistem Informasi Kepegawaian &amp; SDM Terpadu.</span>
+        <span>&copy; 2026 <strong>AuraHR Enterprise</strong> — Sistem Informasi Kepegawaian &amp; SDM Terpadu.</span>
         <span>HR Management Workspace</span>
       </footer>
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261201d"></script>
-  <script src="../assets/js/app.js?v=20261201d"></script>
+  <script src="../assets/js/store.js?v=20261202a"></script>
+  <script src="../assets/js/app.js?v=20261202a"></script>
   <script>
     (function () {
       function toLocalIso(d = new Date()) {
@@ -463,14 +463,14 @@
             const cDate = l.createdDate || l.startDate;
             return (l.startDate <= tIso && l.endDate >= wIso) || (cDate >= wIso && cDate <= tIso);
           });
-          return { rows, label: `7 Hari Terakhir (${AuraApp.formatDateIndo(wIso)} â€“ ${AuraApp.formatDateIndo(tIso)})` };
+          return { rows, label: `7 Hari Terakhir (${AuraApp.formatDateIndo(wIso)} – ${AuraApp.formatDateIndo(tIso)})` };
         }
         if (currentLeavePeriod === 'month') {
           const rows = list.filter(l => {
             const cDate = l.createdDate || l.startDate;
             return (l.startDate <= tIso && l.endDate >= mIso) || (cDate >= mIso && cDate <= tIso);
           });
-          return { rows, label: `30 Hari Terakhir (${AuraApp.formatDateIndo(mIso)} â€“ ${AuraApp.formatDateIndo(tIso)})` };
+          return { rows, label: `30 Hari Terakhir (${AuraApp.formatDateIndo(mIso)} – ${AuraApp.formatDateIndo(tIso)})` };
         }
 
         const targetDate = currentLeavePeriod === 'today'
@@ -492,7 +492,7 @@
         const tbody = document.getElementById('leaveApprovalTbody');
         const subEl = document.getElementById('leaveSectionSub');
         if (subEl) {
-          subEl.textContent = `Menampilkan ${filtered.length} pengajuan cuti/izin â€¢ Filter: ${periodLabel}`;
+          subEl.textContent = `Menampilkan ${filtered.length} pengajuan cuti/izin • Filter: ${periodLabel}`;
         }
 
         if (filtered.length === 0) {
@@ -526,8 +526,8 @@
               <td>${item.dept}</td>
               <td><strong>${item.type}</strong></td>
               <td>
-                <div>${AuraApp.formatDateIndo(item.startDate)} â€“ ${AuraApp.formatDateIndo(item.endDate)}</div>
-                <div style="font-size:0.73rem;color:var(--text-secondary);">${item.days} Hari Kerja${item.createdDate ? ` â€¢ Diajukan ${AuraApp.formatDateIndo(item.createdDate)}` : ''}</div>
+                <div>${AuraApp.formatDateIndo(item.startDate)} – ${AuraApp.formatDateIndo(item.endDate)}</div>
+                <div style="font-size:0.73rem;color:var(--text-secondary);">${item.days} Hari Kerja${item.createdDate ? ` • Diajukan ${AuraApp.formatDateIndo(item.createdDate)}` : ''}</div>
               </td>
               <td style="max-width:260px;">${item.reason}</td>
               <td>${badgeHtml}</td>
@@ -620,11 +620,11 @@
         }
         if (currentAttPeriod === 'week') {
           const rows = allLogs.filter(a => a.date >= wIso && a.date <= tIso);
-          return { rows, label: `7 Hari Terakhir (${AuraApp.formatDateIndo(wIso)} â€“ ${AuraApp.formatDateIndo(tIso)})` };
+          return { rows, label: `7 Hari Terakhir (${AuraApp.formatDateIndo(wIso)} – ${AuraApp.formatDateIndo(tIso)})` };
         }
         if (currentAttPeriod === 'month') {
           const rows = allLogs.filter(a => a.date >= mIso && a.date <= tIso);
-          return { rows, label: `30 Hari Terakhir (${AuraApp.formatDateIndo(mIso)} â€“ ${AuraApp.formatDateIndo(tIso)})` };
+          return { rows, label: `30 Hari Terakhir (${AuraApp.formatDateIndo(mIso)} – ${AuraApp.formatDateIndo(tIso)})` };
         }
 
         const targetDate = currentAttPeriod === 'today'
@@ -673,7 +673,7 @@
         const tbody = document.getElementById('hrAttendanceLogTbody');
         const subEl = document.getElementById('attSectionSub');
         if (subEl) {
-          subEl.textContent = `Menampilkan ${logs.length} log presensi karyawan â€¢ Filter: ${periodLabel}`;
+          subEl.textContent = `Menampilkan ${logs.length} log presensi karyawan • Filter: ${periodLabel}`;
         }
         if (!tbody) return;
         if (logs.length === 0) {
@@ -697,15 +697,15 @@
               <td>${AuraApp.formatDateIndo(a.date)}</td>
               <td>
                 <div style="font-weight:600;">${a.mode || 'WFO - Kantor Pusat'}</div>
-                <div class="mono" style="font-size:0.71rem;color:var(--text-secondary);">${a.gps || '-6.2249, 106.8096 â€¢ SCBD Jakarta'}</div>
-                ${a.note ? `<div style="font-size:0.73rem;color:var(--color-primary);margin-top:2px;">ðŸ“ "${a.note}"</div>` : ''}
+                <div class="mono" style="font-size:0.71rem;color:var(--text-secondary);">${a.gps || '-6.2249, 106.8096 • SCBD Jakarta'}</div>
+                ${a.note ? `<div style="font-size:0.73rem;color:var(--color-primary);margin-top:2px;">📝 "${a.note}"</div>` : ''}
               </td>
               <td class="mono" style="font-weight:700;color:var(--status-success);">${a.checkIn}</td>
               <td class="mono" style="font-weight:700;">${a.checkOut || '<span style="color:var(--text-muted);">Belum pulang</span>'}</td>
               <td>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span class="badge ${a.checkOut ? 'badge--active' : (a.status === 'Terlambat' ? 'badge--warning' : 'badge--info')}">${a.checkOut ? 'Selesai' : (a.status || 'Sedang Bekerja')}</span>
-                  ${(a.photo || a.photoOut) ? `<button type="button" class="btn btn--sm btn--glass" style="padding:3px 8px;font-size:0.7rem;" data-hr-photo="${a.id}">ðŸ“· Foto</button>` : ''}
+                  ${(a.photo || a.photoOut) ? `<button type="button" class="btn btn--sm btn--glass" style="padding:3px 8px;font-size:0.7rem;" data-hr-photo="${a.id}">📷 Foto</button>` : ''}
                 </div>
               </td>
             </tr>
@@ -720,7 +720,7 @@
             const inImg = resolveP(rec.photo);
             const outImg = resolveP(rec.photoOut);
             AuraApp.openModal({
-              title: `Bukti Selfie & GPS â€” ${rec.employeeName || rec.nip}`,
+              title: `Bukti Selfie & GPS — ${rec.employeeName || rec.nip}`,
               bodyHtml: `
                 <div style="display:flex;flex-direction:column;gap:10px;">
                   <div style="display:grid;grid-template-columns:${inImg && outImg ? '1fr 1fr' : '1fr'};gap:10px;">
@@ -750,7 +750,7 @@
         if (addBtn) addBtn.style.display = isSuperAdmin ? 'inline-flex' : 'none';
         if (subEl) {
           subEl.textContent = isSuperAdmin
-            ? 'Anda login sebagai Super Admin â€” tetapkan jadwal libur nasional, cuti bersama, atau pengumuman yang otomatis tampil di HR & Portal Karyawan.'
+            ? 'Anda login sebagai Super Admin — tetapkan jadwal libur nasional, cuti bersama, atau pengumuman yang otomatis tampil di HR & Portal Karyawan.'
             : 'Daftar resmi libur nasional, cuti bersama, dan pengumuman yang ditetapkan oleh Super Admin.';
         }
 
@@ -766,7 +766,7 @@
           const isSingleDay = h.startDate === h.endDate;
           const dateText = isSingleDay
             ? AuraApp.formatDateIndo(h.startDate)
-            : `${AuraApp.formatDateIndo(h.startDate)} â€“ ${AuraApp.formatDateIndo(h.endDate)}`;
+            : `${AuraApp.formatDateIndo(h.startDate)} – ${AuraApp.formatDateIndo(h.endDate)}`;
           const isToday = h.startDate <= tIso && h.endDate >= tIso;
           let badgeCls = 'badge--danger';
           if (h.category === 'Cuti Bersama') badgeCls = 'badge--warning';
@@ -776,11 +776,11 @@
             <div style="padding:14px 16px;border-radius:14px;background:${isToday ? 'rgba(16,185,129,0.08)' : 'rgba(255,255,255,0.78)'};border:1px solid ${isToday ? 'rgba(16,185,129,0.35)' : 'var(--border-subtle)'};display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                  <span class="badge ${badgeCls}">${isToday ? 'ðŸŽ‰ Berlangsung Hari Ini â€¢ ' : ''}${h.category}</span>
-                  ${isSuperAdmin ? `<button type="button" class="btn btn--icon btn--icon-danger" style="width:26px;height:26px;flex-shrink:0;" title="Hapus Jadwal Libur" data-del-holiday="${h.id}">âœ•</button>` : ''}
+                  <span class="badge ${badgeCls}">${isToday ? '🎉 Berlangsung Hari Ini • ' : ''}${h.category}</span>
+                  ${isSuperAdmin ? `<button type="button" class="btn btn--icon btn--icon-danger" style="width:26px;height:26px;flex-shrink:0;" title="Hapus Jadwal Libur" data-del-holiday="${h.id}">✕</button>` : ''}
                 </div>
                 <div style="font-weight:800;font-size:0.9rem;color:var(--text-primary);margin-top:8px;">${h.title}</div>
-                <div class="mono" style="font-size:0.76rem;font-weight:700;color:var(--color-primary);margin-top:3px;">ðŸ—“ Pada ${dateText}</div>
+                <div class="mono" style="font-size:0.76rem;font-weight:700;color:var(--color-primary);margin-top:3px;">🗓 Pada ${dateText}</div>
                 ${h.description ? `<p style="font-size:0.77rem;color:var(--text-secondary);margin-top:6px;line-height:1.45;">${h.description}</p>` : ''}
               </div>
             </div>
@@ -834,7 +834,7 @@
                 </div>
               </div>
             `,
-            confirmText: 'Terbitkan Jadwal â†’',
+            confirmText: 'Terbitkan Jadwal →',
             onConfirm: () => {
               const title = document.getElementById('holTitleInput').value.trim();
               const category = document.getElementById('holCatInput').value;

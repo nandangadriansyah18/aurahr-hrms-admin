@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data Master Karyawan â€” AuraHR Enterprise</title>
+  <title>Data Master Karyawan — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261201d" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261202a" />
 </head>
 <body data-base=".." data-page="data-master">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -29,7 +29,7 @@
       <div class="sidebar__footer">
         <a href="./laporan.html" class="cutoff-widget">
           <div class="cutoff-widget__label">Batas Cutoff Gaji</div>
-          <div class="cutoff-widget__date">25 Des 2026 â€¢ Hitung Mundur</div>
+          <div class="cutoff-widget__date">25 Des 2026 • Hitung Mundur</div>
           <div class="cutoff-widget__bar"><div class="cutoff-widget__fill"></div></div>
         </a>
         <button type="button" class="btn btn--glass" data-action="logout" style="width:100%;justify-content:flex-start;">
@@ -148,14 +148,14 @@
       </main>
 
       <footer class="app-footer">
-        <span>&copy; 2026 <strong>AuraHR Enterprise</strong> â€” Sistem Informasi Kepegawaian &amp; SDM Terpadu.</span>
-        <span>Modul Data Master CRUD â€¢ Client-Side Persistence</span>
+        <span>&copy; 2026 <strong>AuraHR Enterprise</strong> — Sistem Informasi Kepegawaian &amp; SDM Terpadu.</span>
+        <span>Modul Data Master CRUD • Client-Side Persistence</span>
       </footer>
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261201d"></script>
-  <script src="../assets/js/app.js?v=20261201d"></script>
+  <script src="../assets/js/store.js?v=20261202a"></script>
+  <script src="../assets/js/app.js?v=20261202a"></script>
   <script>
     (function () {
       const PAGE_SIZE = 7;
@@ -191,7 +191,7 @@
 
       function renderTable() {
         const all = AuraStore.getEmployees();
-        document.getElementById('directoryCountLabel').textContent = `02 / DIREKTORI PEGAWAI â€¢ ${all.length} KARYAWAN TERDAFTAR`;
+        document.getElementById('directoryCountLabel').textContent = `02 / DIREKTORI PEGAWAI • ${all.length} KARYAWAN TERDAFTAR`;
 
         const filtered = getFilteredEmployees();
         const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -239,15 +239,15 @@
 
         const from = filtered.length === 0 ? 0 : startIdx + 1;
         const to = Math.min(startIdx + PAGE_SIZE, filtered.length);
-        document.getElementById('paginationSummary').textContent = `Menampilkan ${from}â€“${to} dari ${filtered.length} karyawan`;
+        document.getElementById('paginationSummary').textContent = `Menampilkan ${from}–${to} dari ${filtered.length} karyawan`;
 
         // Pagination buttons
         const pagEl = document.getElementById('paginationControls');
-        let pagHtml = `<button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>â€¹ Prev</button>`;
+        let pagHtml = `<button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>‹ Prev</button>`;
         for (let p = 1; p <= totalPages; p++) {
           pagHtml += `<button type="button" class="page-btn ${p === currentPage ? 'is-active' : ''}" data-page="${p}">${p}</button>`;
         }
-        pagHtml += `<button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Next â€º</button>`;
+        pagHtml += `<button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Next ›</button>`;
         pagEl.innerHTML = pagHtml;
 
         pagEl.querySelectorAll('[data-page]').forEach(btn => {
@@ -273,7 +273,7 @@
                   <div class="avatar" style="width:48px;height:48px;font-size:1rem;">${AuraApp.initials(emp.name)}</div>
                   <div>
                     <div style="font-weight:800;font-size:1.05rem;">${emp.name}</div>
-                    <div style="font-size:0.8rem;color:var(--text-secondary);">${emp.position} â€¢ ${emp.dept}</div>
+                    <div style="font-size:0.8rem;color:var(--text-secondary);">${emp.position} • ${emp.dept}</div>
                   </div>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.83rem;">
@@ -304,7 +304,7 @@
               bodyHtml: `
                 <p style="color:var(--text-secondary);">Apakah Anda yakin ingin menghapus data pegawai berikut dari sistem?</p>
                 <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--status-danger-bg);color:#991B1B;font-weight:600;">
-                  ${emp.name} (${emp.nip}) â€” ${emp.position}
+                  ${emp.name} (${emp.nip}) — ${emp.position}
                 </div>
               `,
               confirmText: 'Ya, Hapus Permanen',
