@@ -1,11 +1,11 @@
 # Dokumentasi Perancangan Antarmuka (UI/UX) & Arsitektur Sistem
 ## Sistem Informasi Kepegawaian & SDM Terpadu — **AuraHR (Multi-Role HRMS)**
 
-- **Mata Kuliah:** Pemrograman Web 2 (Client-Side Programming)
+- **Mata Kuliah:** Pemrograman Web 2
 - **Topik Sistem:** #7 Aplikasi Kepegawaian & SDM (*Human Resource Management System* / HRMS)
-- **Arsitektur Pengguna:** **Multi-Role RBAC Client-Side** (*Super Admin*, *HR Management*, & *Portal Mandiri Karyawan / ESS*)
+- **Arsitektur Pengguna:** **Multi-Role RBAC Terintegrasi** (*Super Admin*, *HR Management*, & *Portal Mandiri Karyawan / ESS*)
 - **Konsep Visual & Arsitektur UI:** **Modern Enterprise Light Glassmorphism**
-- **Teknologi Client-Side:** HTML5 Semantik, CSS3 Modern (*Custom Properties*, Flexbox, CSS Grid, `backdrop-filter`, `@media print`), Vanilla JavaScript (ES6+), Chart.js v4, & `localStorage` Persistence
+- **Teknologi:** HTML5 Semantik, CSS3 Modern (*Custom Properties*, Flexbox, CSS Grid, `backdrop-filter`, `@media print`), Vanilla JavaScript (ES6+, WebRTC Camera API, Geolocation API), Chart.js v4, serta **Hybrid Dual-Persistence** (*PHP 8 PDO + MySQL/MariaDB* di XAMPP lokal & *Fallback `localStorage`* otomatis di GitHub Pages)
 - **Repository GitHub:** https://github.com/nandangadriansyah18/aurahr-hrms-admin
 - **Live Demo (GitHub Pages):** https://nandangadriansyah18.github.io/aurahr-hrms-admin/
 
@@ -81,54 +81,54 @@ Untuk menghindari kelemahan klasik *Glassmorphism* (kontras rendah), **AuraHR** 
 
 ```text
 AuraHR Integrated HRMS (Multi-Role Web Application)
-├── Autentikasi Multi-Role (index.html)
+├── Autentikasi Multi-Role & Pemulihan Sandi (index.html)
 │   ├── Tab Pemilih Role (Super Admin | HR Management | Portal Karyawan)
-│   ├── Form Login Email/NIP & Password + Validasi JS
-│   └── Akun Demo Cepat 1-Klik Auto-Fill untuk Pengujian Lintas Role
+│   ├── Form Login Email/NIP & Password + Validasi JS Real-time
+│   └── Alur Lupa Kata Sandi 3 Tahap (Minta OTP ke Super Admin → Verifikasi Kode WA → Buat Sandi Baru)
 │
 ├── Workspace Back-Office HR & Super Admin (Master Layout: layout.html)
 │   ├── Topbar Header (Sticky Glass)
-│   │   ├── Toggle Sidebar, Breadcrumb Dinamis & Badge Role Aktif
-│   │   ├── Global Quick Search (Cari cepat NIP / Nama Pegawai)
-│   │   └── Notifikasi Pengajuan Cuti Masuk, Quick Switch Role & Logout
+│   │   ├── Toggle Sidebar, Breadcrumb Dinamis & Identitas Role Aktif
+│   │   ├── Global Quick Search Ctrl+K (Cari cepat NIP / Nama / Divisi Pegawai)
+│   │   └── Pusat Notifikasi Real-time (Antrean OTP Baru & Pengajuan Cuti Pending)
 │   │
-│   ├── Sidebar Navigasi Adaptif (Menyesuaikan Role Login)
+│   ├── Sidebar Navigasi Adaptif + Widget Hitung Mundur Batas Cutoff Gaji
 │   │   ├── [UTAMA — HR & SUPER ADMIN]
-│   │   │   └── Dashboard Analitik SDM (pages/dashboard.html)
+│   │   │   └── Dashboard Analitik SDM & Kalender Hari Libur (pages/dashboard.html)
 │   │   ├── [KEPEGAWAIAN — HR & SUPER ADMIN]
 │   │   │   ├── Data Master Karyawan (pages/data-master.html)
 │   │   │   └── Form Tambah / Edit Karyawan (pages/form.html)
 │   │   ├── [OPERASIONAL & LAPORAN — HR & SUPER ADMIN]
 │   │   │   └── Laporan Kehadiran & Rekapitulasi Payroll (pages/laporan.html)
-│   │   └── [SISTEM & ORGANISASI — KHUSUS SUPER ADMIN]
-│   │       └── Manajemen Hak Akses (RBAC) & Master Departemen (pages/manajemen-role.html)
+│   │   └── [ADMINISTRASI SISTEM — KHUSUS SUPER ADMIN]
+│   │       └── Manajemen Hak Akses (RBAC), Antrean OTP WA & Master Departemen (pages/manajemen-role.html)
 │
 └── Workspace Portal Mandiri Karyawan / ESS (pages/portal-karyawan.html)
-    ├── Sidebar Khusus Karyawan (Beranda Saya, Presensi, Pengajuan Cuti, Slip Gaji)
-    ├── Kartu Presensi Harian Live (Jam Digital WIB + Check-In / Check-Out)
-    ├── 3 KPI Pribadi (Sisa Kuota Cuti, Kehadiran Bulan Ini, Take Home Pay & Unduh Slip)
-    ├── Form Interaktif Ajukan Cuti / Izin Baru (Tersinkron ke Antrean HR)
-    └── Tabel Status Pengajuan Cuti & Riwayat Presensi Pribadi
+    ├── Banner Pengumuman Resmi & Jadwal Hari Libur Perusahaan
+    ├── Sidebar Khusus Karyawan (Beranda & Presensi, Pengajuan Cuti, Slip Gaji Digital)
+    ├── Kartu Presensi Pintar (Jam WIB Live + Shift Stopwatch + GPS Geofencing + Webcam Selfie)
+    ├── 3 KPI Pribadi Interaktif (Sisa Kuota Cuti, Kehadiran Bulan Berjalan, Take Home Pay)
+    └── Form Pengajuan Cuti / Izin & Tabel Riwayat Presensi + Bukti Foto
 ```
 
 ### 3.2 Spesifikasi Modul Halaman Lengkap (8 File HTML)
 
 | No | Nama Halaman | File Target | Role Akses | Komponen & Fitur Utama |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Portal Login Multi-Role** | `index.html` | Semua Role | Split-screen *frosted glass*, tab pemilih role, validasi kredensial ketat (Email/NIP + Password), akses cepat akun demo, & pengalihan rute otomatis sesuai role. |
-| 2 | **Template Dasar Workspace** | `layout.html` | Referensi M2 | Kerangka dasar *reusable* berisi Sidebar responsif (*collapsible* & *mobile drawer*), Sticky Header, *Main Content Area*, dan Footer. |
-| 3 | **Dashboard SDM** | `pages/dashboard.html` | Admin & HR | 4 KPI Cards SDM dinamis, Grafik *Tren Kehadiran Bulanan* & *Distribusi Departemen* (Chart.js), tabel *Approval Cuti* interaktif, & **Log Presensi Masuk/Keluar Karyawan**. |
-| 4 | **Data Master Karyawan** | `pages/data-master.html` | Admin & HR | Live Search, Filter Departemen & Status Kontrak, **Export CSV**, Tabel Direktori Pegawai lengkap, Glass Modal Detail Profil, Modal Konfirmasi Hapus, aksi Tambah/Edit. |
-| 5 | **Form Karyawan** | `pages/form.html` | Admin & HR | Mode ganda (*Tambah* & *Edit*), 3 seksi form (Identitas, Penempatan, Kompensasi + kalkulasi otomatis *Take Home Pay*), validasi JS real-time, & *auto-create* akun ESS. |
-| 6 | **Laporan & Rekap SDM** | `pages/laporan.html` | Admin & HR | Tab *Rekap Departemen* & *Rincian Slip Per Pegawai*, filter periode & departemen, **Export CSV** dinamis, blok pengesahan digital, & cetak **A4 Landscape (`window.print()`)**. |
-| 7 | **Portal Karyawan (ESS)** | `pages/portal-karyawan.html` | Karyawan | Menu terpisah *Beranda & Presensi* (Jam WIB *live*, Check-In/Out, KPI kehadiran dinamis, riwayat presensi), *Pengajuan Cuti & Izin* (terhubung ke Dashboard HR), & *Slip Gaji Digital* siap cetak. |
-| 8 | **Manajemen Role & Divisi** | `pages/manajemen-role.html` | Super Admin | 3 kartu ringkasan RBAC, tabel *Daftar Akun Pengguna* (ubah role, toggle aktif/nonaktif, **Reset Sandi**, **Hapus Akun**), & panel *Master Departemen* (tambah/hapus divisi & edit kuota). |
+| 1 | **Portal Login Multi-Role** | `index.html` | Semua Role | Split-screen *frosted glass*, tab pemilih role, validasi kredensial ketat, serta alur **Reset Sandi 3 Tahap via Kode OTP WhatsApp** yang disetujui Super Admin. |
+| 2 | **Template Dasar Workspace** | `layout.html` | Referensi M2 | Kerangka dasar *reusable* berisi Sidebar responsif (*collapsible* & *mobile drawer*), Widget Cutoff Gaji dinamis, Sticky Header, *Main Content Area*, dan Footer. |
+| 3 | **Dashboard SDM** | `pages/dashboard.html` | Admin & HR | 4 KPI Cards SDM dinamis, **Kalender Hari Libur & Pengumuman Resmi**, Grafik *Tren Kehadiran Riil (7 Hari / 6 Bulan)* & *Distribusi Departemen* (Chart.js), tabel *Approval Cuti* & **Log Presensi + Bukti Foto** berfilter periode/tanggal. |
+| 4 | **Data Master Karyawan** | `pages/data-master.html` | Admin & HR | Live Search, Filter Departemen & Status Kontrak, **Export CSV**, Tabel Direktori Pegawai berpaginasi, Glass Modal Detail Profil, Modal Konfirmasi Hapus, aksi Tambah/Edit. |
+| 5 | **Form Karyawan** | `pages/form.html` | Admin & HR | Mode ganda (*Tambah* & *Edit*), 3 seksi form (Identitas, Penempatan, Kompensasi + kalkulasi otomatis *Take Home Pay*), validasi JS real-time, & sinkronisasi otomatis akun login `user_accounts`. |
+| 6 | **Laporan & Rekap SDM** | `pages/laporan.html` | Admin & HR | Tab *Rekap Departemen* & *Rincian Slip Per Pegawai*, filter periode/bulan/tanggal & departemen, **Export CSV** dinamis, blok pengesahan tanda tangan digital, & cetak **A4 Landscape (`window.print()`)**. |
+| 7 | **Portal Karyawan (ESS)** | `pages/portal-karyawan.html` | Karyawan | Pengumuman hari libur, presensi harian dengan **GPS Geofencing**, **Shift Stopwatch**, & **Live Webcam Selfie** (`.jpg`), pengajuan cuti terhubung ke HR, serta *E-Slip Gaji Digital* siap cetak. |
+| 8 | **Manajemen Role & Divisi** | `pages/manajemen-role.html` | Super Admin | Panel **Permintaan & Riwayat OTP WhatsApp** (`Terbaru` & `Sudah Selesai`), 3 kartu RBAC interaktif, daftar seluruh akun personel berfilter *dropdown* Role & Status (`Aktif`/`Nonaktif` sinkron Data Master), & *Master Departemen*. |
 
 ---
 
-## 4. Konsep Entity-Relationship Diagram (ERD)
+## 4. Konsep Entity-Relationship Diagram (ERD — 9 Tabel Relasional)
 
-Struktur data JSON di `localStorage` dirancang mengikuti model basis data relasional ternormalisasi yang mencakup manajemen akun *multi-role* (`USER_ACCOUNTS`), kepegawaian, struktur organisasi, presensi, cuti, dan *payroll*:
+Skema basis data MySQL (`database/aurahr_db.sql`) dan struktur *state* aplikasi mencakup **9 tabel ternormalisasi** untuk manajemen akun *multi-role*, kepegawaian, struktur organisasi, presensi berfoto & GPS, cuti, *payroll*, permintaan OTP WhatsApp, serta kalender libur perusahaan:
 
 ```mermaid
 erDiagram
@@ -136,6 +136,7 @@ erDiagram
     DEPARTMENTS ||--o{ EMPLOYEES : menaungi
     POSITIONS ||--o{ EMPLOYEES : menjabat
     EMPLOYEES ||--o| USER_ACCOUNTS : memiliki_akses
+    USER_ACCOUNTS ||--o{ OTP_REQUESTS : meminta_otp
     EMPLOYEES ||--o{ ATTENDANCES : mencatat
     EMPLOYEES ||--o{ LEAVE_REQUESTS : mengajukan
     EMPLOYEES ||--o{ PAYROLLS : menerima
@@ -143,10 +144,32 @@ erDiagram
     USER_ACCOUNTS {
         string id_user PK
         string id_karyawan FK
+        string nip UK
         string email_login UK
+        string password_hash
         string role_akses
         boolean status_akun
         datetime login_terakhir
+    }
+
+    OTP_REQUESTS {
+        string id_otp PK
+        string id_user FK
+        string nip
+        string nama_user
+        string no_wa
+        string kode_otp
+        string status_otp
+        timestamp created_at
+    }
+
+    COMPANY_HOLIDAYS {
+        string id_libur PK
+        string judul
+        date tgl_mulai
+        date tgl_selesai
+        string kategori
+        string keterangan
     }
 
     DEPARTMENTS {
@@ -174,8 +197,9 @@ erDiagram
         string jenis_kelamin
         date tanggal_masuk
         string status_kontrak
-        string status_aktif
+        boolean status_aktif
         decimal gaji_pokok
+        decimal tunjangan
         string id_dept FK
         string id_jabatan FK
     }
@@ -186,7 +210,12 @@ erDiagram
         date tanggal
         time jam_masuk
         time jam_keluar
+        string mode_kerja
         string status_hadir
+        string koordinat_gps
+        string catatan_kerja
+        string foto_bukti
+        string foto_keluar
     }
 
     LEAVE_REQUESTS {
@@ -195,6 +224,7 @@ erDiagram
         string jenis_cuti
         date tgl_mulai
         date tgl_selesai
+        int jumlah_hari
         string alasan
         string status_approval
     }
@@ -220,27 +250,33 @@ Diagram berikut memperlihatkan bagaimana alur interaksi ke-3 role saling terhubu
 ```mermaid
 flowchart TD
     Start(["Mulai: Buka Aplikasi AuraHR"]) --> Login["Portal Login Multi-Role (index.html)"]
-    Login --> AuthCheck{"Validasi Kredensial & Cek Role"}
+    Login --> ForgotPwd{"Lupa Kata Sandi?"}
+    ForgotPwd -- "Ya" --> ReqOtp["Minta Kode OTP 6 Digit + No. WhatsApp"]
+    ReqOtp -. "Masuk Antrean Terbaru" .-> RoleMgmt
+    RoleMgmt -. "Super Admin Kirim OTP via WA / Salin" .-> VerifyOtp["Verifikasi OTP & Simpan Sandi Baru"] --> Login
+
+    ForgotPwd -- "Login Normal" --> AuthCheck{"Validasi Kredensial & Cek Role"}
     AuthCheck -- "Gagal" --> LoginErr["Tampilkan Pesan Error Validasi"] --> Login
 
     AuthCheck -- "Role: KARYAWAN" --> ESS["Portal Mandiri Karyawan / ESS (portal-karyawan.html)"]
-    ESS --> CheckIn["Klik Check-In / Check-Out Absensi Harian"]
+    ESS --> CheckIn["Check-In / Check-Out (GPS Geofencing + Webcam Selfie .jpg)"]
     ESS --> ApplyLeave["Isi Form Pengajuan Cuti & Validasi JS"]
-    ESS --> ViewPayslip["Lihat & Cetak Slip Gaji Pribadi"]
-    ApplyLeave --> SyncLeave[("Simpan ke localStorage: Antrean Cuti")]
+    ESS --> ViewPayslip["Lihat & Cetak E-Slip Gaji Digital"]
+    CheckIn --> SyncDB[("Database MySQL / AuraStore")]
+    ApplyLeave --> SyncDB
 
     AuthCheck -- "Role: HR" --> Dashboard["Dashboard SDM (dashboard.html)"]
     AuthCheck -- "Role: SUPER ADMIN" --> Dashboard
 
-    SyncLeave -. "Muncul Real-time" .-> Dashboard
-    Dashboard --> ApproveLeave["HR Setujui / Tolak Cuti Karyawan"]
+    SyncDB -. "Sinkron Real-time" .-> Dashboard
+    Dashboard --> ApproveLeave["HR Setujui / Tolak Cuti & Cek Bukti Foto Presensi"]
     ApproveLeave -. "Update Status di ESS" .-> ESS
 
     Dashboard --> MenuNav{"Navigasi Modul Back-Office"}
     MenuNav -- "Data Master" --> Master["Tabel Data Master Karyawan (data-master.html)"]
-    MenuNav -- "Tambah / Edit" --> Form["Form Karyawan + Validasi JS (form.html)"]
-    MenuNav -- "Laporan SDM" --> Report["Laporan & Cetak PDF/Print (laporan.html)"]
-    MenuNav -- "Khusus SUPER ADMIN" --> RoleMgmt["Manajemen RBAC & Master Departemen (manajemen-role.html)"]
+    MenuNav -- "Tambah / Edit" --> Form["Form Karyawan + Auto-Sync Akun (form.html)"]
+    MenuNav -- "Laporan SDM" --> Report["Laporan Payroll & Cetak A4 (laporan.html)"]
+    MenuNav -- "Khusus SUPER ADMIN" --> RoleMgmt["RBAC Seluruh Akun, Antrean OTP WA & Master Divisi (manajemen-role.html)"]
 
     Master --> CRUD{"Aksi Baris Tabel"}
     CRUD -- "Detail" --> ModalDetail["Glass Modal Profil Lengkap"]
@@ -303,14 +339,16 @@ Seluruh 7 layar Multi-Role telah dibuat di Google Stitch ([Lihat Project Stitch]
 
 ---
 
-## 8. Arsitektur Penyimpanan Data Client-Side (`localStorage`)
+## 8. Arsitektur Penyimpanan Data Hybrid (MySQL REST API + `localStorage` Fallback)
 
-Sesuai ketentuan tugas *Client-Side Programming*, seluruh persistensi data berjalan di sisi browser tanpa *back-end* server melalui modul `assets/js/store.js` (`AuraStore`):
+Aplikasi **AuraHR** dirancang dengan arsitektur **Hybrid Dual-Persistence** melalui modul `assets/js/store.js` (`AuraStore`) dan `api/sync.php`:
 
-1. **Key Penyimpanan:**
-   - `aurahr_hrms_db_v1` — Menyimpan 5 koleksi data terstruktur (`departments`, `employees`, `leaveRequests`, `essAttendances`, `accounts`).
-   - `aurahr_active_session_v1` — Menyimpan sesi pengguna yang sedang login beserta hak akses *role*-nya (`SUPER_ADMIN`, `HR`, atau `KARYAWAN`).
-2. **Alur Sinkronisasi Lintas Role:**
-   - Karyawan melakukan **Check-In / Check-Out** atau **Ajukan Cuti** di `portal-karyawan.html` → tersimpan ke `localStorage` → langsung terbaca di **Dashboard HR** (`dashboard.html`) untuk dipantau & disetujui/ditolak.
-   - HR menambah pegawai baru di `form.html` → sistem otomatis membuatkan akun login Portal Karyawan di tabel `accounts`.
-   - Super Admin menambah departemen atau mengubah role/sandi di `manajemen-role.html` → langsung berlaku di proses login (`index.html`) dan pilihan departemen di seluruh halaman.
+1. **Mode Full-Stack Lokal (XAMPP — PHP PDO & MySQL `aurahr_hrms`):**
+   - Saat dijalankan di `http://localhost/aurahr/`, `AuraStore` otomatis berkomunikasi dengan REST API `api/sync.php` untuk membaca dan menyimpan seluruh perubahan ke **9 tabel MySQL** secara *real-time*.
+   - Foto bukti *selfie* Check-In & Check-Out dari kamera WebRTC dikonversi dan disimpan secara fisik sebagai file `.jpg` di dalam folder `uploads/presensi/` serta ditautkan path-nya ke kolom `foto_bukti` dan `foto_keluar`.
+2. **Mode Client-Side Murni (GitHub Pages — `localStorage` Fallback):**
+   - Saat dibuka pada *hosting* statis seperti GitHub Pages, `AuraStore` otomatis beralih menggunakan `localStorage` (`aurahr_hrms_db_v1` & `aurahr_active_session_v1`) tanpa memerlukan *server back-end*.
+3. **Alur Sinkronisasi Lintas Role:**
+   - **Karyawan ↔ HR:** Karyawan melakukan **Check-In / Check-Out (GPS + Selfie)** atau **Ajukan Cuti** di `portal-karyawan.html` → langsung tercatat di database dan muncul pada **Dashboard HR** (`dashboard.html`) lengkap dengan pratinjau foto serta aksi *Approve / Reject*.
+   - **Pengguna ↔ Super Admin (OTP WhatsApp):** Pengguna meminta kode OTP lupa kata sandi di `index.html` → muncul paling atas pada tab `Terbaru` di `manajemen-role.html` → Super Admin klik **Kirim ke WA** / **Salin OTP** → status pemohon terbuka *real-time* untuk membuat sandi baru.
+   - **Super Admin ↔ Seluruh Portal:** Super Admin mengelola status akun (`Aktif`/`Nonaktif` tersinkron dua arah dengan status kontrak pegawai), *role* akses, kuota divisi, serta **Kalender Hari Libur & Pengumuman Resmi** yang langsung tampil di Dashboard HR maupun Portal Karyawan.
