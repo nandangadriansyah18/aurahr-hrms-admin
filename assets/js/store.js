@@ -55,11 +55,11 @@
 
   const SEED_DATA = {
     departments: [
-      { id: 'ENG', code: 'ENG', name: 'Engineering & Product', head: 'Arya Pratama, S.Kom', quota: 12 },
-      { id: 'SLS', code: 'SLS', name: 'Sales & Marketing', head: 'Clarissa Tanuwijaya', quota: 10 },
-      { id: 'OPS', code: 'OPS', name: 'Operations & Logistik', head: 'Dimas Aditya Putra', quota: 8 },
-      { id: 'FIN', code: 'FIN', name: 'Finance & Legal', head: 'Linda Kusuma, C.A.', quota: 6 },
-      { id: 'HRD', code: 'HRD', name: 'HR & General Affairs', head: 'Siti Rahmawati, S.Psi', quota: 6 }
+      { id: 'ENG', code: 'ENG', name: 'Engineering & Product', head: 'Arya Pratama, S.Kom', quota: 12, defaultPosition: 'Software Engineer', defaultSalary: 13500000, defaultAllowance: 2500000 },
+      { id: 'SLS', code: 'SLS', name: 'Sales & Marketing', head: 'Clarissa Tanuwijaya', quota: 10, defaultPosition: 'Account Executive', defaultSalary: 10500000, defaultAllowance: 2200000 },
+      { id: 'OPS', code: 'OPS', name: 'Operations & Logistik', head: 'Dimas Aditya Putra', quota: 8, defaultPosition: 'Operations Coordinator', defaultSalary: 9000000, defaultAllowance: 1500000 },
+      { id: 'FIN', code: 'FIN', name: 'Finance & Legal', head: 'Linda Kusuma, C.A.', quota: 6, defaultPosition: 'Financial Analyst', defaultSalary: 12500000, defaultAllowance: 2300000 },
+      { id: 'HRD', code: 'HRD', name: 'HR & General Affairs', head: 'Siti Rahmawati, S.Psi', quota: 6, defaultPosition: 'HR Operations Specialist', defaultSalary: 10000000, defaultAllowance: 1800000 }
     ],
     employees: [
       {
@@ -929,17 +929,24 @@
 
     addDepartment(payload) {
       const db = loadDB();
+      const code = String(payload.code || '').trim().toUpperCase();
+      if (db.departments.some(d => d.id.toUpperCase() === code || d.name.toLowerCase() === String(payload.name || '').trim().toLowerCase())) {
+        return { ok: false, message: 'Kode atau nama departemen sudah terdaftar.' };
+      }
       const dept = {
-        id: payload.code.toUpperCase(),
-        code: payload.code.toUpperCase(),
-        name: payload.name,
-        head: payload.head,
-        quota: Number(payload.quota) || 10
+        id: code,
+        code,
+        name: String(payload.name || '').trim(),
+        head: String(payload.head || '').trim(),
+        quota: Number(payload.quota) || 10,
+        defaultPosition: String(payload.defaultPosition || 'Staff').trim() || 'Staff',
+        defaultSalary: Number(payload.defaultSalary) || 10000000,
+        defaultAllowance: Number(payload.defaultAllowance) >= 0 ? Number(payload.defaultAllowance) : 2000000
       };
       db.departments.push(dept);
       saveDB(db);
       pushToPhp('addDepartment', dept);
-      return dept;
+      return { ok: true, dept };
     },
 
     getDepartmentsWithCounts() {
@@ -952,7 +959,11 @@
           ? (emps.reduce((s, e) => s + Number(e.attendanceRate !== undefined ? e.attendanceRate : 0), 0) / emps.length).toFixed(1)
           : '0.0';
         const deduction = Math.round((totalBase + totalAllow) * 0.05);
-        return Object.assign({}, d, {
+        return Object.assign({
+          defaultPosition: 'Staff',
+          defaultSalary: 10000000,
+          defaultAllowance: 2000000
+        }, d, {
           headcount: emps.length,
           avgAttendance: Number(avgAtt),
           totalBase,
@@ -963,15 +974,23 @@
       });
     },
 
-    updateDepartmentQuota(deptId, newQuota) {
+    updateDepartment(deptId, payload) {
       const db = loadDB();
       const d = db.departments.find(x => x.id === deptId);
       if (d) {
-        d.quota = Number(newQuota) || d.quota;
+        if (payload.head !== undefined) d.head = String(payload.head).trim() || d.head;
+        if (payload.quota !== undefined) d.quota = Number(payload.quota) || d.quota;
+        if (payload.defaultPosition !== undefined) d.defaultPosition = String(payload.defaultPosition).trim() || 'Staff';
+        if (payload.defaultSalary !== undefined) d.defaultSalary = Number(payload.defaultSalary) || 10000000;
+        if (payload.defaultAllowance !== undefined) d.defaultAllowance = Number(payload.defaultAllowance) >= 0 ? Number(payload.defaultAllowance) : 0;
         saveDB(db);
-        pushToPhp('updateDepartmentQuota', { id: deptId, quota: d.quota });
+        pushToPhp('updateDepartment', d);
       }
       return d;
+    },
+
+    updateDepartmentQuota(deptId, newQuota) {
+      return this.updateDepartment(deptId, { quota: newQuota });
     },
 
     /* ---------------- DASHBOARD SUMMARY METRICS & REAL ATTENDANCE ANALYTICS ---------------- */

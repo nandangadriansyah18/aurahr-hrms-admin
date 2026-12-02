@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Manajemen Role (RBAC) &amp; Departemen — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261202f" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261202g" />
 </head>
 <body data-base=".." data-page="rbac">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -219,8 +219,8 @@
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261202f"></script>
-  <script src="../assets/js/app.js?v=20261202f"></script>
+  <script src="../assets/js/store.js?v=20261202g"></script>
+  <script src="../assets/js/app.js?v=20261202g"></script>
   <script>
     (function () {
       let currentRoleFilter = 'ALL';
@@ -563,17 +563,22 @@
           });
         });
 
-        // Render Departments Quota
+        // Render Departments Quota & Compensation Standards
         const depts = AuraStore.getDepartmentsWithCounts();
         const deptContainer = document.getElementById('deptQuotaContainer');
         deptContainer.innerHTML = depts.map(d => {
           const pct = Math.min(100, Math.round((d.headcount / Math.max(1, d.quota)) * 100));
+          const defSal = Number(d.defaultSalary || 10000000);
+          const defAllow = Number(d.defaultAllowance || 2000000);
           return `
             <div style="padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.72);border:1px solid var(--border-subtle);">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
-                <strong style="font-size:0.86rem;">${d.name}</strong>
+                <div>
+                  <strong style="font-size:0.86rem;">${d.name}</strong>
+                  <span class="mono" style="font-size:0.7rem;color:var(--color-primary);margin-left:4px;">(${d.code})</span>
+                </div>
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <button type="button" class="btn btn--sm btn--glass mono" data-quota-id="${d.id}" data-quota-val="${d.quota}">${d.headcount} / ${d.quota} Kuota ✎</button>
+                  <button type="button" class="btn btn--sm btn--glass mono" data-edit-dept="${d.id}" title="Atur Kuota, Gaji Pokok, & Tunjangan Standar Divisi">${d.headcount} / ${d.quota} Kuota ✎</button>
                   ${d.headcount === 0 ? `<button type="button" class="btn btn--icon btn--icon-danger" style="width:28px;height:28px;" title="Hapus Departemen Kosong" data-del-dept="${d.id}">✕</button>` : ''}
                 </div>
               </div>
@@ -581,6 +586,10 @@
               <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--text-secondary);margin-top:6px;">
                 <span>Lead: ${d.head}</span>
                 <span>${pct}% Terisi</span>
+              </div>
+              <div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--border-subtle);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;font-size:0.71rem;color:var(--text-secondary);">
+                <span>Role Dasar: <strong style="color:var(--text-primary);">${d.defaultPosition || 'Staff'}</strong></span>
+                <span class="mono">Gaji: <strong style="color:var(--color-primary);">${AuraApp.formatCompactRupiah(defSal)}</strong> + Tunj: <strong>${AuraApp.formatCompactRupiah(defAllow)}</strong></span>
               </div>
             </div>
           `;
@@ -595,24 +604,54 @@
           });
         });
 
-        deptContainer.querySelectorAll('[data-quota-id]').forEach(btn => {
+        deptContainer.querySelectorAll('[data-edit-dept]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const deptId = btn.dataset.quotaId;
-            const curVal = btn.dataset.quotaVal;
+            const d = depts.find(x => x.id === btn.dataset.editDept);
+            if (!d) return;
             AuraApp.openModal({
-              title: `Ubah Kuota Formasi (${deptId})`,
+              title: `Konfigurasi Divisi & Standar Gaji (${d.code})`,
               bodyHtml: `
-                <div class="form-group">
-                  <label class="form-label">Batas Kuota Maksimal Pegawai</label>
-                  <input type="number" id="modalQuotaInput" class="form-control mono" min="1" max="500" value="${curVal}" />
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="form-group">
+                      <label class="form-label">Kepala Divisi / Lead</label>
+                      <input type="text" id="editDeptHead" class="form-control" value="${String(d.head || '').replace(/"/g, '&quot;')}" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Kuota Formasi Pegawai</label>
+                      <input type="number" id="editDeptQuota" class="form-control mono" min="1" max="500" value="${d.quota}" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Jabatan Standar Pegawai Baru</label>
+                    <input type="text" id="editDeptPos" class="form-control" value="${String(d.defaultPosition || 'Staff').replace(/"/g, '&quot;')}" placeholder="Contoh: Software Engineer" />
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="form-group">
+                      <label class="form-label">Gaji Pokok Standar (Rp)</label>
+                      <input type="number" id="editDeptSalary" class="form-control mono" min="1000000" step="100000" value="${Number(d.defaultSalary || 10000000)}" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Tunjangan Standar (Rp)</label>
+                      <input type="number" id="editDeptAllow" class="form-control mono" min="0" step="50000" value="${Number(d.defaultAllowance || 2000000)}" />
+                    </div>
+                  </div>
+                  <span class="form-hint">Nilai standar ini otomatis mengisi form saat HR menambahkan pegawai baru pada divisi <strong>${d.name}</strong>.</span>
                 </div>
               `,
-              confirmText: 'Simpan Kuota',
+              confirmText: 'Simpan Konfigurasi Divisi',
               onConfirm: () => {
-                const v = Number(document.getElementById('modalQuotaInput').value);
-                if (v < 1) return false;
-                AuraStore.updateDepartmentQuota(deptId, v);
-                AuraApp.showToast('Kuota formasi departemen diperbarui!', 'success');
+                const head = document.getElementById('editDeptHead').value.trim();
+                const quota = Number(document.getElementById('editDeptQuota').value);
+                const defaultPosition = document.getElementById('editDeptPos').value.trim() || 'Staff';
+                const defaultSalary = Number(document.getElementById('editDeptSalary').value);
+                const defaultAllowance = Number(document.getElementById('editDeptAllow').value);
+                if (!head || quota < 1 || defaultSalary < 1000000 || defaultAllowance < 0) {
+                  AuraApp.showToast('Pastikan kepala divisi, kuota, dan nominal gaji standar (min. Rp 1.000.000) valid!', 'danger');
+                  return false;
+                }
+                AuraStore.updateDepartment(d.id, { head, quota, defaultPosition, defaultSalary, defaultAllowance });
+                AuraApp.showToast(`Konfigurasi & standar gaji divisi ${d.name} diperbarui!`, 'success');
                 renderRbacPage();
               }
             });
@@ -677,42 +716,103 @@
 
       document.getElementById('addDeptModalBtn').addEventListener('click', () => {
         AuraApp.openModal({
-          title: 'Tambah Departemen / Divisi Baru',
+          title: 'Tambah Departemen & Standar Remunerasi Baru',
           bodyHtml: `
             <div style="display:flex;flex-direction:column;gap:12px;">
-              <div class="form-group">
-                <label class="form-label">Kode Divisi (2–5 Huruf)</label>
-                <input type="text" id="newDeptCode" class="form-control mono" placeholder="MKT" maxlength="5" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group">
+                  <label class="form-label" for="newDeptCode">Kode Divisi (2–5 Huruf) <span class="req">*</span></label>
+                  <input type="text" id="newDeptCode" class="form-control mono" placeholder="RND" maxlength="5" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="newDeptQuota">Kuota Formasi Pegawai <span class="req">*</span></label>
+                  <input type="number" id="newDeptQuota" class="form-control mono" min="1" value="8" />
+                </div>
               </div>
-              <div class="form-group">
-                <label class="form-label">Nama Departemen</label>
-                <input type="text" id="newDeptName" class="form-control" placeholder="Contoh: Product &amp; Research" />
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group">
+                  <label class="form-label" for="newDeptName">Nama Departemen <span class="req">*</span></label>
+                  <input type="text" id="newDeptName" class="form-control" placeholder="Contoh: Research &amp; AI" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="newDeptHead">Kepala Divisi / Lead <span class="req">*</span></label>
+                  <input type="text" id="newDeptHead" class="form-control" placeholder="Nama Manajer / Lead" />
+                </div>
               </div>
+
               <div class="form-group">
-                <label class="form-label">Kepala Divisi</label>
-                <input type="text" id="newDeptHead" class="form-control" placeholder="Nama Lead / Manajer" />
+                <label class="form-label" for="newDeptPos">Jabatan Dasar / Role Standar Divisi <span class="req">*</span></label>
+                <input type="text" id="newDeptPos" class="form-control" placeholder="Contoh: Product Researcher" value="Specialist" />
               </div>
-              <div class="form-group">
-                <label class="form-label">Kuota Formasi Pegawai</label>
-                <input type="number" id="newDeptQuota" class="form-control mono" min="1" value="10" />
+
+              <div style="padding:12px 14px;border-radius:12px;background:linear-gradient(135deg, rgba(79,70,229,0.06), rgba(14,165,233,0.06));border:1px solid rgba(79,70,229,0.18);display:flex;flex-direction:column;gap:10px;">
+                <div style="font-size:0.76rem;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.05em;">
+                  💰 Standar Kompensasi &amp; Tunjangan Divisi
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label" for="newDeptSalary">Gaji Pokok Standar (Rp) <span class="req">*</span></label>
+                    <input type="number" id="newDeptSalary" class="form-control mono" min="1000000" step="100000" value="11000000" />
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label" for="newDeptAllowance">Tunjangan Jabatan (Rp) <span class="req">*</span></label>
+                    <input type="number" id="newDeptAllowance" class="form-control mono" min="0" step="50000" value="2200000" />
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed rgba(79,70,229,0.25);font-size:0.78rem;">
+                  <span style="color:var(--text-secondary);">Estimasi THP Standar (Setelah PPh21 &amp; BPJS 5%):</span>
+                  <strong class="mono" id="newDeptThpPreview" style="color:var(--color-primary);font-size:0.88rem;">Rp 12.540.000</strong>
+                </div>
               </div>
             </div>
           `,
-          confirmText: 'Simpan Departemen',
+          confirmText: 'Simpan Departemen →',
           onConfirm: () => {
             const code = document.getElementById('newDeptCode').value.trim().toUpperCase();
             const name = document.getElementById('newDeptName').value.trim();
             const head = document.getElementById('newDeptHead').value.trim();
             const quota = Number(document.getElementById('newDeptQuota').value);
+            const defaultPosition = document.getElementById('newDeptPos').value.trim() || 'Staff';
+            const defaultSalary = Number(document.getElementById('newDeptSalary').value);
+            const defaultAllowance = Number(document.getElementById('newDeptAllowance').value);
+
             if (!code || !name || !head || quota < 1) {
-              AuraApp.showToast('Semua data departemen wajib diisi lengkap!', 'danger');
+              AuraApp.showToast('Kode, nama departemen, kepala divisi, dan kuota wajib diisi!', 'danger');
               return false;
             }
-            AuraStore.addDepartment({ code, name, head, quota });
-            AuraApp.showToast(`Departemen ${name} (${code}) berhasil ditambahkan!`, 'success');
+            if (isNaN(defaultSalary) || defaultSalary < 1000000 || isNaN(defaultAllowance) || defaultAllowance < 0) {
+              AuraApp.showToast('Gaji pokok standar minimal Rp 1.000.000 dan tunjangan tidak boleh negatif!', 'danger');
+              return false;
+            }
+            const res = AuraStore.addDepartment({
+              code,
+              name,
+              head,
+              quota,
+              defaultPosition,
+              defaultSalary,
+              defaultAllowance
+            });
+            if (res && res.ok === false) {
+              AuraApp.showToast(res.message, 'danger');
+              return false;
+            }
+            AuraApp.showToast(`Departemen ${name} (${code}) beserta standar gaji berhasil ditambahkan!`, 'success');
             renderRbacPage();
           }
         });
+
+        const salEl = document.getElementById('newDeptSalary');
+        const allEl = document.getElementById('newDeptAllowance');
+        const thpEl = document.getElementById('newDeptThpPreview');
+        function refreshDeptThp() {
+          if (!salEl || !allEl || !thpEl) return;
+          const gross = (Number(salEl.value) || 0) + (Number(allEl.value) || 0);
+          thpEl.textContent = AuraApp.formatRupiah(Math.round(gross * 0.95));
+        }
+        if (salEl) salEl.addEventListener('input', refreshDeptThp);
+        if (allEl) allEl.addEventListener('input', refreshDeptThp);
       });
 
       // Event Listeners: Dropdown Filter Riwayat & Pencarian OTP

@@ -26,6 +26,9 @@ CREATE TABLE `departments` (
   `nama_dept` VARCHAR(100) NOT NULL,
   `kepala_divisi` VARCHAR(120) NOT NULL,
   `kuota_formasi` INT UNSIGNED NOT NULL DEFAULT 10,
+  `jabatan_standar` VARCHAR(100) NOT NULL DEFAULT 'Staff',
+  `gaji_standar` DECIMAL(12,2) NOT NULL DEFAULT 10000000.00,
+  `tunjangan_standar` DECIMAL(12,2) NOT NULL DEFAULT 2000000.00,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id_dept`),
   UNIQUE KEY `uk_kode_dept` (`kode_dept`)
@@ -192,12 +195,12 @@ CREATE TABLE IF NOT EXISTS `company_holidays` (
 -- SEED DATA AWAL PERUSAHAAN
 -- ============================================================================
 
-INSERT INTO `departments` (`id_dept`, `kode_dept`, `nama_dept`, `kepala_divisi`, `kuota_formasi`) VALUES
-('ENG', 'ENG', 'Engineering & Product', 'Arya Pratama, S.Kom', 12),
-('SLS', 'SLS', 'Sales & Marketing', 'Clarissa Tanuwijaya', 10),
-('OPS', 'OPS', 'Operations & Logistik', 'Dimas Aditya Putra', 8),
-('FIN', 'FIN', 'Finance & Legal', 'Linda Kusuma, C.A.', 6),
-('HRD', 'HRD', 'HR & General Affairs', 'Siti Rahmawati, S.Psi', 6);
+INSERT INTO `departments` (`id_dept`, `kode_dept`, `nama_dept`, `kepala_divisi`, `kuota_formasi`, `jabatan_standar`, `gaji_standar`, `tunjangan_standar`) VALUES
+('ENG', 'ENG', 'Engineering & Product', 'Arya Pratama, S.Kom', 12, 'Software Engineer',        13500000.00, 2500000.00),
+('SLS', 'SLS', 'Sales & Marketing',     'Clarissa Tanuwijaya', 10, 'Account Executive',        10500000.00, 2200000.00),
+('OPS', 'OPS', 'Operations & Logistik', 'Dimas Aditya Putra',   8, 'Operations Coordinator',    9000000.00, 1500000.00),
+('FIN', 'FIN', 'Finance & Legal',       'Linda Kusuma, C.A.',   6, 'Financial Analyst',        12500000.00, 2300000.00),
+('HRD', 'HRD', 'HR & General Affairs',  'Siti Rahmawati, S.Psi',6, 'HR Operations Specialist', 10000000.00, 1800000.00);
 
 INSERT INTO `positions` (`id_jabatan`, `id_dept`, `nama_jabatan`, `grade_level`, `tunjangan_jabatan`) VALUES
 ('POS-CTO',  'ENG', 'Chief Technology Officer', 'Executive', 6500000.00),

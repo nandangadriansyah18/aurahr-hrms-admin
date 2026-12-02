@@ -112,7 +112,21 @@ try {
     $pdo->exec("ALTER TABLE user_accounts ADD COLUMN IF NOT EXISTS nama_akun VARCHAR(120) DEFAULT NULL");
     $pdo->exec("ALTER TABLE user_accounts ADD COLUMN IF NOT EXISTS no_telepon VARCHAR(30) DEFAULT NULL");
     $pdo->exec("ALTER TABLE user_accounts ADD COLUMN IF NOT EXISTS foto_profil LONGTEXT DEFAULT NULL");
+    $pdo->exec("ALTER TABLE departments ADD COLUMN IF NOT EXISTS jabatan_standar VARCHAR(100) NOT NULL DEFAULT 'Staff'");
+    $pdo->exec("ALTER TABLE departments ADD COLUMN IF NOT EXISTS gaji_standar DECIMAL(12,2) NOT NULL DEFAULT 10000000.00");
+    $pdo->exec("ALTER TABLE departments ADD COLUMN IF NOT EXISTS tunjangan_standar DECIMAL(12,2) NOT NULL DEFAULT 2000000.00");
     $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS akun_tersinkron TINYINT(1) NOT NULL DEFAULT 0");
+
+    // Inisialisasi standar gaji, tunjangan, & jabatan awal untuk 5 departemen bawaan jika masih nilai default awal
+    $unseededDeptComp = $pdo->query("SELECT id_dept FROM departments WHERE id_dept = 'ENG' AND jabatan_standar = 'Staff' LIMIT 1")->fetch();
+    if ($unseededDeptComp) {
+        $seedComp = $pdo->prepare("UPDATE departments SET jabatan_standar = ?, gaji_standar = ?, tunjangan_standar = ? WHERE id_dept = ?");
+        $seedComp->execute(['Software Engineer',        13500000, 2500000, 'ENG']);
+        $seedComp->execute(['Financial Analyst',        12500000, 2300000, 'FIN']);
+        $seedComp->execute(['Account Executive',        10500000, 2200000, 'SLS']);
+        $seedComp->execute(['HR Operations Specialist', 10000000, 1800000, 'HRD']);
+        $seedComp->execute(['Operations Coordinator',    9000000, 1500000, 'OPS']);
+    }
     $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS status_akun_sinkron TINYINT(1) NOT NULL DEFAULT 0");
 
     // Pastikan seluruh karyawan di tabel employees otomatis memiliki akun login (satu kali sinkronisasi tanpa menimpa role yang sudah diatur)
@@ -188,9 +202,11 @@ if ($method === 'GET') {
         $otpRow = $chkStmt->fetch();
         jsonOut(['ok' => true, 'otp' => $otpRow ?: null]);
     }
-    $depts = $pdo->query('SELECT id_dept AS id, kode_dept AS code, nama_dept AS name, kepala_divisi AS head, kuota_formasi AS quota FROM departments ORDER BY nama_dept ASC')->fetchAll();
+    $depts = $pdo->query('SELECT id_dept AS id, kode_dept AS code, nama_dept AS name, kepala_divisi AS head, kuota_formasi AS quota, jabatan_standar AS defaultPosition, gaji_standar AS defaultSalary, tunjangan_standar AS defaultAllowance FROM departments ORDER BY nama_dept ASC')->fetchAll();
     foreach ($depts as &$d) {
         $d['quota'] = (int)$d['quota'];
+        $d['defaultSalary'] = (float)$d['defaultSalary'];
+        $d['defaultAllowance'] = (float)$d['defaultAllowance'];
     }
 
     $empSql = "
@@ -644,22 +660,53 @@ if ($method === 'POST') {
             }
 
             case 'addDepartment': {
-                $ins = $pdo->prepare('INSERT INTO departments (id_dept, kode_dept, nama_dept, kepala_divisi, kuota_formasi) VALUES (?, ?, ?, ?, ?)');
+                $code = strtoupper(trim((string)($p['code'] ?? '')));
+                $defPos = trim((string)($p['defaultPosition'] ?? 'Staff')) ?: 'Staff';
+                $defSal = (float)($p['defaultSalary'] ?? 10000000);
+                $defAllow = (float)($p['defaultAllowance'] ?? 2000000);
+
+                $ins = $pdo->prepare('INSERT INTO departments (id_dept, kode_dept, nama_dept, kepala_divisi, kuota_formasi, jabatan_standar, gaji_standar, tunjangan_standar) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
                 $ins->execute([
-                    $p['code'], $p['code'], $p['name'], $p['head'], (int)($p['quota'] ?? 10)
+                    $code, $code, $p['name'], $p['head'], (int)($p['quota'] ?? 10),
+                    $defPos, $defSal, $defAllow
                 ]);
+                resolvePositionId($pdo, $defPos, $code, $defAllow);
                 jsonOut(['ok' => true]);
             }
 
-            case 'updateDepartmentQuota': {
-                $stmt = $pdo->prepare('UPDATE departments SET kuota_formasi = ? WHERE id_dept = ?');
-                $stmt->execute([(int)($p['quota'] ?? 10), $p['id'] ?? '']);
+            case 'updateDepartmentQuota':
+            case 'updateDepartment': {
+                $deptId = (string)($p['id'] ?? '');
+                if (isset($p['defaultSalary']) || isset($p['head'])) {
+                    $stmt = $pdo->prepare('
+                        UPDATE departments
+                        SET kepala_divisi = COALESCE(NULLIF(?, \'\'), kepala_divisi),
+                            kuota_formasi = ?,
+                            jabatan_standar = COALESCE(NULLIF(?, \'\'), jabatan_standar),
+                            gaji_standar = ?,
+                            tunjangan_standar = ?
+                        WHERE id_dept = ?
+                    ');
+                    $stmt->execute([
+                        trim((string)($p['head'] ?? '')),
+                        (int)($p['quota'] ?? 10),
+                        trim((string)($p['defaultPosition'] ?? '')),
+                        (float)($p['defaultSalary'] ?? 10000000),
+                        (float)($p['defaultAllowance'] ?? 2000000),
+                        $deptId
+                    ]);
+                } else {
+                    $stmt = $pdo->prepare('UPDATE departments SET kuota_formasi = ? WHERE id_dept = ?');
+                    $stmt->execute([(int)($p['quota'] ?? 10), $deptId]);
+                }
                 jsonOut(['ok' => true]);
             }
 
             case 'deleteDepartment': {
+                $deptId = (string)($p['id'] ?? '');
+                $pdo->prepare('DELETE FROM positions WHERE id_dept = ? AND id_jabatan NOT IN (SELECT DISTINCT id_jabatan FROM employees)')->execute([$deptId]);
                 $stmt = $pdo->prepare('DELETE FROM departments WHERE id_dept = ?');
-                $stmt->execute([$p['id'] ?? '']);
+                $stmt->execute([$deptId]);
                 jsonOut(['ok' => true]);
             }
 
