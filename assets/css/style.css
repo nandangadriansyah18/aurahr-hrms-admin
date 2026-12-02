@@ -1285,6 +1285,7 @@ body.sidebar-collapsed .app-main {
   display: grid;
   place-items: center;
   padding: 20px;
+  overflow-y: auto;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--transition-fast);
@@ -1296,13 +1297,16 @@ body.sidebar-collapsed .app-main {
 
 .modal-card {
   width: 100%;
-  max-width: 520px;
+  max-width: 530px;
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
   background: var(--glass-bg-elevated);
   backdrop-filter: var(--glass-blur-heavy);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-elevated);
-  padding: 26px 28px;
+  padding: 24px 26px;
   transform: translateY(12px) scale(0.98);
   transition: transform var(--transition-fast);
 }
@@ -1315,17 +1319,83 @@ body.sidebar-collapsed .app-main {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
 }
 .modal-card__title {
   font-size: 1.12rem;
   font-weight: 800;
 }
+.modal-card__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  margin-right: -4px;
+}
+.modal-card__body::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-card__body::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 999px;
+}
 .modal-card__foot {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+/* Segmented Profile Modal Tabs & Clean Password Input */
+.profile-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 13px;
+  background: rgba(241, 245, 249, 0.92);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 14px;
+}
+.profile-tabs__btn {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-align: center;
+  transition: all var(--transition-fast);
+}
+.profile-tabs__btn.is-active {
+  background: #FFFFFF;
+  color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+.pwd-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pwd-field .form-control {
+  padding-right: 72px;
+}
+.pwd-field__toggle {
+  position: absolute;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: rgba(79, 70, 229, 0.08);
+  transition: background var(--transition-fast);
+}
+.pwd-field__toggle:hover {
+  background: rgba(79, 70, 229, 0.16);
 }
 
 .toast-stack {
@@ -1527,6 +1597,10 @@ body.sidebar-collapsed .app-main {
     box-shadow: none !important;
     border: 1px solid #94A3B8 !important;
     max-width: 100% !important;
+    max-height: none !important;
+  }
+  body:has(.modal-overlay.is-open) .modal-card__body {
+    overflow: visible !important;
   }
   body:has(.modal-overlay.is-open) .modal-card__foot,
   body:has(.modal-overlay.is-open) [data-modal-close] {

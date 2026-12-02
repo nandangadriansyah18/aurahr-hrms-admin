@@ -562,6 +562,7 @@
     if (!prof) return;
 
     const canEditPosition = prof.role === 'SUPER_ADMIN' || prof.role === 'HR';
+    let activeModalTab = 'profile'; // 'profile' | 'security'
     let stagedAvatar = undefined; // undefined = tidak berubah, string = foto baru
     let stagedRemoveAvatar = false;
     let oldPwdVerified = false;
@@ -580,118 +581,150 @@
       : initials(prof.name);
 
     openModal({
-      title: 'Pengaturan Profil & Foto Akun Saya',
+      title: 'Pengaturan Akun & Profil Saya',
       confirmText: 'Simpan Profil →',
       bodyHtml: `
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <!-- HEADER FOTO PROFIL -->
-          <div style="display:flex;align-items:center;gap:16px;padding:13px 15px;border-radius:14px;background:linear-gradient(135deg, rgba(79,70,229,0.07), rgba(14,165,233,0.07));border:1px solid rgba(79,70,229,0.18);flex-wrap:wrap;">
-            <div id="selfProfAvatarPreview" class="avatar" style="width:72px;height:72px;font-size:1.35rem;border:3px solid #FFFFFF;box-shadow:0 6px 18px rgba(79,70,229,0.22);">
-              ${previewInner}
-            </div>
-            <div style="flex:1;min-width:190px;">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                ${roleBadge(prof.role)}
-                <span class="mono" style="font-size:0.75rem;font-weight:700;color:var(--color-primary);">${prof.nip}</span>
-              </div>
-              <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px;">Unggah foto persegi atau ambil foto kamera untuk identitas profil Anda.</p>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <label class="btn btn--sm btn--primary" style="cursor:pointer;">
-                  📁 Pilih Foto
-                  <input type="file" id="selfProfFileInput" accept="image/*" style="display:none;" />
-                </label>
-                <button type="button" class="btn btn--sm btn--glass" id="selfProfCamBtn">📸 Kamera</button>
-                <button type="button" class="btn btn--sm btn--glass" id="selfProfRemovePhotoBtn" style="color:var(--status-danger);${prof.avatar ? '' : 'display:none;'}">Hapus Foto</button>
-              </div>
-            </div>
+        <div>
+          <!-- SEGMENTED TABS: PISAHKAN DATA PROFIL & KEAMANAN SANDI AGAR RAPI -->
+          <div class="profile-tabs" role="tablist">
+            <button type="button" class="profile-tabs__btn is-active" data-prof-tab="profile">👤 Data Profil &amp; Foto</button>
+            <button type="button" class="profile-tabs__btn" data-prof-tab="security">🔐 Ubah Kata Sandi</button>
           </div>
 
-          <!-- AREA KAMERA LIVE OPSIONAL -->
-          <div id="selfProfCamBox" style="display:none;padding:10px;border-radius:12px;background:#0F172A;text-align:center;">
-            <video id="selfProfVideo" autoplay playsinline muted style="width:100%;max-height:210px;border-radius:10px;object-fit:cover;transform:scaleX(-1);"></video>
-            <div style="display:flex;justify-content:center;gap:8px;margin-top:8px;">
-              <button type="button" class="btn btn--sm btn--success" id="selfProfSnapBtn">📸 Ambil Foto Ini</button>
-              <button type="button" class="btn btn--sm btn--glass" style="background:rgba(255,255,255,0.15);color:#FFF;" id="selfProfCancelCamBtn">Tutup Kamera</button>
-            </div>
-          </div>
-
-          <!-- DATA PRIBADI & KONTAK YANG BISA DIEDIT -->
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-            <div class="form-group">
-              <label class="form-label" for="selfProfName">Nama Lengkap <span class="req">*</span></label>
-              <input type="text" id="selfProfName" class="form-control" value="${String(prof.name).replace(/"/g, '&quot;')}" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="selfProfPhone">Nomor HP / WhatsApp <span class="req">*</span></label>
-              <input type="tel" id="selfProfPhone" class="form-control mono" value="${String(prof.phone || '').replace(/"/g, '&quot;')}" placeholder="0812-xxxx-xxxx" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="selfProfEmail">Email Login / Kantor <span class="req">*</span></label>
-              <input type="email" id="selfProfEmail" class="form-control" value="${String(prof.email).replace(/"/g, '&quot;')}" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="selfProfGender">Jenis Kelamin</label>
-              <select id="selfProfGender" class="form-control">
-                <option value="Laki-laki" ${prof.gender === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
-                <option value="Perempuan" ${prof.gender === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
-              </select>
-            </div>
-          </div>
-
-          ${canEditPosition ? `
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-              <div class="form-group">
-                <label class="form-label" for="selfProfPosition">Jabatan / Title (${prof.role === 'SUPER_ADMIN' ? 'Super Admin' : 'HR'})</label>
-                <input type="text" id="selfProfPosition" class="form-control" value="${String(prof.position || '').replace(/"/g, '&quot;')}" />
+          <!-- PANEL TAB 1: DATA PROFIL & FOTO -->
+          <div id="profPanelInfo" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;gap:15px;padding:13px 15px;border-radius:14px;background:linear-gradient(135deg, rgba(79,70,229,0.07), rgba(14,165,233,0.07));border:1px solid rgba(79,70,229,0.18);flex-wrap:wrap;">
+              <div id="selfProfAvatarPreview" class="avatar" style="width:70px;height:70px;font-size:1.3rem;border:3px solid #FFFFFF;box-shadow:0 6px 18px rgba(79,70,229,0.22);">
+                ${previewInner}
               </div>
-              <div class="form-group">
-                <label class="form-label">Departemen Terdaftar</label>
-                <input type="text" class="form-control" value="${String(prof.dept || '-').replace(/"/g, '&quot;')}" disabled />
-              </div>
-            </div>
-          ` : `
-            <div style="padding:10px 13px;border-radius:11px;background:#F8FAFC;border:1px solid var(--border-subtle);font-size:0.76rem;color:var(--text-secondary);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-              <span>Penempatan Resmi: <strong style="color:var(--text-primary);">${prof.position || 'Karyawan'} • ${prof.dept}</strong></span>
-              <span class="badge badge--info">Data Kepegawaian Dikelola HR</span>
-            </div>
-          `}
-
-          <!-- KEAMANAN: VERIFIKASI SANDI LAMA SEBELUM GANTI SANDI BARU -->
-          <div style="padding:12px 14px;border-radius:12px;background:rgba(248,250,252,0.92);border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:0.78rem;font-weight:800;color:var(--text-primary);">🔐 Ganti Kata Sandi Pribadi <span style="font-weight:500;color:var(--text-muted);">(Opsional)</span></span>
-              <span id="selfProfPwdBadge" class="badge badge--info" style="font-size:0.68rem;">Masukkan sandi lama untuk membuka</span>
-            </div>
-
-            <div class="form-group" style="margin:0;">
-              <label class="form-label" for="selfProfOldPwd">Kata Sandi Saat Ini (Lama)</label>
-              <div style="display:flex;gap:8px;align-items:center;">
-                <input type="password" id="selfProfOldPwd" class="form-control mono" placeholder="Ketik kata sandi lama Anda..." autocomplete="current-password" style="flex:1;" />
-                <button type="button" class="btn btn--sm btn--glass" id="selfProfToggleOldPwd" style="white-space:nowrap;">Lihat</button>
-                <button type="button" class="btn btn--sm btn--primary" id="selfProfVerifyOldBtn" style="white-space:nowrap;">Verifikasi</button>
-              </div>
-              <div id="selfProfOldPwdMsg" style="display:none;font-size:0.74rem;font-weight:600;margin-top:4px;"></div>
-            </div>
-
-            <div id="selfProfNewPwdBox" style="display:none;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding-top:8px;border-top:1px dashed var(--border-strong);">
-              <div class="form-group" style="margin:0;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <label class="form-label" for="selfProfNewPwd">Kata Sandi Baru <span class="req">*</span></label>
-                  <button type="button" id="selfProfToggleNewPwd" style="font-size:0.72rem;font-weight:700;color:var(--color-primary);">Lihat</button>
+              <div style="flex:1;min-width:185px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                  ${roleBadge(prof.role)}
+                  <span class="mono" style="font-size:0.75rem;font-weight:700;color:var(--color-primary);">${prof.nip}</span>
                 </div>
-                <input type="password" id="selfProfNewPwd" class="form-control mono" placeholder="Minimal 4 karakter..." autocomplete="new-password" disabled />
+                <p style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:8px;">Unggah foto persegi atau potret dari kamera untuk avatar akun Anda.</p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <label class="btn btn--sm btn--primary" style="cursor:pointer;">
+                    📁 Pilih Foto
+                    <input type="file" id="selfProfFileInput" accept="image/*" style="display:none;" />
+                  </label>
+                  <button type="button" class="btn btn--sm btn--glass" id="selfProfCamBtn">📸 Kamera</button>
+                  <button type="button" class="btn btn--sm btn--glass" id="selfProfRemovePhotoBtn" style="color:var(--status-danger);${prof.avatar ? '' : 'display:none;'}">Hapus Foto</button>
+                </div>
               </div>
+            </div>
+
+            <div id="selfProfCamBox" style="display:none;padding:10px;border-radius:12px;background:#0F172A;text-align:center;">
+              <video id="selfProfVideo" autoplay playsinline muted style="width:100%;max-height:200px;border-radius:10px;object-fit:cover;transform:scaleX(-1);"></video>
+              <div style="display:flex;justify-content:center;gap:8px;margin-top:8px;">
+                <button type="button" class="btn btn--sm btn--success" id="selfProfSnapBtn">📸 Ambil Foto Ini</button>
+                <button type="button" class="btn btn--sm btn--glass" style="background:rgba(255,255,255,0.15);color:#FFF;" id="selfProfCancelCamBtn">Tutup Kamera</button>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="selfProfName">Nama Lengkap <span class="req">*</span></label>
+                <input type="text" id="selfProfName" class="form-control" value="${String(prof.name).replace(/"/g, '&quot;')}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="selfProfPhone">Nomor HP / WhatsApp <span class="req">*</span></label>
+                <input type="tel" id="selfProfPhone" class="form-control mono" value="${String(prof.phone || '').replace(/"/g, '&quot;')}" placeholder="0812-xxxx-xxxx" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="selfProfEmail">Email Login / Kantor <span class="req">*</span></label>
+                <input type="email" id="selfProfEmail" class="form-control" value="${String(prof.email).replace(/"/g, '&quot;')}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="selfProfGender">Jenis Kelamin</label>
+                <select id="selfProfGender" class="form-control">
+                  <option value="Laki-laki" ${prof.gender === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+                  <option value="Perempuan" ${prof.gender === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+                </select>
+              </div>
+            </div>
+
+            ${canEditPosition ? `
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;">
+                <div class="form-group">
+                  <label class="form-label" for="selfProfPosition">Jabatan / Title (${prof.role === 'SUPER_ADMIN' ? 'Super Admin' : 'HR'})</label>
+                  <input type="text" id="selfProfPosition" class="form-control" value="${String(prof.position || '').replace(/"/g, '&quot;')}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Departemen Terdaftar</label>
+                  <input type="text" class="form-control" value="${String(prof.dept || '-').replace(/"/g, '&quot;')}" disabled />
+                </div>
+              </div>
+            ` : `
+              <div style="padding:10px 13px;border-radius:11px;background:#F8FAFC;border:1px solid var(--border-subtle);font-size:0.76rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span>Penempatan Resmi: <strong style="color:var(--text-primary);">${prof.position || 'Karyawan'} • ${prof.dept}</strong></span>
+                <span class="badge badge--info">Dikelola HR</span>
+              </div>
+            `}
+          </div>
+
+          <!-- PANEL TAB 2: UBAH KATA SANDI (2 LANGKAH BERSIH & MODERN) -->
+          <div id="profPanelSecurity" style="display:none;flex-direction:column;gap:14px;">
+            <!-- TAHAP 1: VERIFIKASI KATA SANDI LAMA -->
+            <div id="pwdStep1Card" style="padding:16px;border-radius:14px;background:rgba(248,250,252,0.95);border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:0.84rem;font-weight:800;color:var(--text-primary);">Langkah 1 — Verifikasi Kata Sandi Lama</div>
+                  <div style="font-size:0.74rem;color:var(--text-secondary);margin-top:2px;">Demi keamanan akun, masukkan kata sandi Anda saat ini sebelum membuat sandi baru.</div>
+                </div>
+                <span class="badge badge--info">Langkah 1 / 2</span>
+              </div>
+
               <div class="form-group" style="margin:0;">
-                <label class="form-label" for="selfProfConfirmPwd">Konfirmasi Sandi Baru <span class="req">*</span></label>
-                <input type="password" id="selfProfConfirmPwd" class="form-control mono" placeholder="Ulangi kata sandi baru..." autocomplete="new-password" disabled />
+                <label class="form-label" for="selfProfOldPwd">Kata Sandi Saat Ini <span class="req">*</span></label>
+                <div class="pwd-field">
+                  <input type="password" id="selfProfOldPwd" class="form-control mono" placeholder="Masukkan kata sandi lama Anda..." autocomplete="current-password" />
+                  <button type="button" class="pwd-field__toggle" id="selfProfToggleOldPwd">Lihat</button>
+                </div>
+                <div id="selfProfOldPwdMsg" style="display:none;font-size:0.75rem;font-weight:600;margin-top:6px;"></div>
+              </div>
+
+              <button type="button" class="btn btn--primary" id="selfProfVerifyOldBtn" style="width:100%;justify-content:center;">
+                Verifikasi Kata Sandi Lama →
+              </button>
+            </div>
+
+            <!-- TAHAP 2: INPUT KATA SANDI BARU (MUNCUL SETELAH VERIFIKASI BERHASIL) -->
+            <div id="pwdStep2Card" style="display:none;flex-direction:column;gap:13px;padding:16px;border-radius:14px;background:linear-gradient(135deg, rgba(16,185,129,0.05), rgba(79,70,229,0.05));border:1px solid rgba(16,185,129,0.32);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed rgba(16,185,129,0.35);">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge--active">✓ Sandi Lama Terverifikasi</span>
+                  <span style="font-size:0.75rem;font-weight:700;color:var(--text-secondary);">Langkah 2 / 2</span>
+                </div>
+                <button type="button" id="selfProfResetStepBtn" style="font-size:0.73rem;font-weight:700;color:var(--color-primary);">← Ulangi Verifikasi</button>
+              </div>
+
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="selfProfNewPwd">Kata Sandi Baru <span class="req">*</span></label>
+                <div class="pwd-field">
+                  <input type="password" id="selfProfNewPwd" class="form-control mono" placeholder="Minimal 4 karakter..." autocomplete="new-password" disabled />
+                  <button type="button" class="pwd-field__toggle" id="selfProfToggleNewPwd">Lihat</button>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="selfProfConfirmPwd">Konfirmasi Kata Sandi Baru <span class="req">*</span></label>
+                <div class="pwd-field">
+                  <input type="password" id="selfProfConfirmPwd" class="form-control mono" placeholder="Ketik ulang kata sandi baru..." autocomplete="new-password" disabled />
+                  <button type="button" class="pwd-field__toggle" id="selfProfToggleConfirmPwd">Lihat</button>
+                </div>
+                <div id="selfProfMatchHint" style="display:none;font-size:0.74rem;font-weight:700;margin-top:5px;"></div>
               </div>
             </div>
           </div>
 
-          <div id="selfProfErrBox" style="display:none;padding:9px 12px;border-radius:9px;background:var(--status-danger-bg);color:#B91C1C;font-size:0.78rem;font-weight:600;"></div>
+          <div id="selfProfErrBox" style="display:none;margin-top:12px;padding:9px 12px;border-radius:9px;background:var(--status-danger-bg);color:#B91C1C;font-size:0.78rem;font-weight:600;"></div>
         </div>
       `,
       onConfirm: (closeModal) => {
+        const errBox = document.getElementById('selfProfErrBox');
+        errBox.style.display = 'none';
+
         const name = document.getElementById('selfProfName').value.trim();
         const phone = document.getElementById('selfProfPhone').value.trim();
         const email = document.getElementById('selfProfEmail').value.trim();
@@ -701,29 +734,10 @@
         const oldPassword = document.getElementById('selfProfOldPwd').value;
         const newPassword = document.getElementById('selfProfNewPwd').value.trim();
         const confirmPassword = document.getElementById('selfProfConfirmPwd').value.trim();
-        const errBox = document.getElementById('selfProfErrBox');
 
-        if (name.length < 3) {
-          errBox.textContent = 'Nama lengkap minimal 3 karakter.';
-          errBox.style.display = 'block';
-          return false;
-        }
-        if (phone.replace(/\D+/g, '').length < 9) {
-          errBox.textContent = 'Nomor HP / WhatsApp minimal 9 digit angka.';
-          errBox.style.display = 'block';
-          return false;
-        }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          errBox.textContent = 'Masukkan alamat email kantor/login yang valid.';
-          errBox.style.display = 'block';
-          return false;
-        }
-
-        // Validasi alur ganti kata sandi (wajib lolos verifikasi sandi lama terlebih dahulu)
-        if (oldPassword.trim() !== '' || oldPwdVerified || newPassword !== '') {
+        if (activeModalTab === 'security') {
           if (!oldPwdVerified || oldPassword !== String(prof.currentPassword || 'password123')) {
-            errBox.textContent = 'Klik tombol "Verifikasi" dengan kata sandi lama yang benar terlebih dahulu untuk mengganti kata sandi (atau kosongkan kolom sandi lama jika tidak ingin mengganti sandi).';
-            errBox.style.display = 'block';
+            handleVerifyOldPassword();
             return false;
           }
           if (newPassword.length < 4) {
@@ -732,20 +746,36 @@
             return false;
           }
           if (newPassword !== confirmPassword) {
-            errBox.textContent = 'Konfirmasi kata sandi baru tidak cocok.';
+            errBox.textContent = 'Konfirmasi kata sandi baru belum sama.';
+            errBox.style.display = 'block';
+            return false;
+          }
+        } else {
+          if (name.length < 3) {
+            errBox.textContent = 'Nama lengkap minimal 3 karakter.';
+            errBox.style.display = 'block';
+            return false;
+          }
+          if (phone.replace(/\D+/g, '').length < 9) {
+            errBox.textContent = 'Nomor HP / WhatsApp minimal 9 digit angka.';
+            errBox.style.display = 'block';
+            return false;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            errBox.textContent = 'Masukkan alamat email kantor/login yang valid.';
             errBox.style.display = 'block';
             return false;
           }
         }
 
         const updatePayload = {
-          name,
-          phone,
-          email,
+          name: name.length >= 3 ? name : prof.name,
+          phone: phone.replace(/\D+/g, '').length >= 9 ? phone : prof.phone,
+          email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : prof.email,
           gender,
           position,
-          oldPassword: oldPwdVerified ? oldPassword : '',
-          newPassword: oldPwdVerified ? newPassword : '',
+          oldPassword: (oldPwdVerified && newPassword.length >= 4 && newPassword === confirmPassword) ? oldPassword : '',
+          newPassword: (oldPwdVerified && newPassword.length >= 4 && newPassword === confirmPassword) ? newPassword : '',
           removeAvatar: stagedRemoveAvatar
         };
         if (stagedAvatar !== undefined) {
@@ -762,16 +792,53 @@
           closeModal();
           initShell();
           window.dispatchEvent(new CustomEvent('aurahr:profile-updated', { detail: res.profile }));
-          showToast('Profil & foto akun Anda berhasil diperbarui!', 'success');
+          showToast(
+            updatePayload.newPassword
+              ? 'Kata sandi baru Anda berhasil disimpan!'
+              : 'Profil & foto akun Anda berhasil diperbarui!',
+            'success'
+          );
         });
         return false;
       }
     });
 
     const overlay = document.getElementById('auraModalOverlay');
+    const confirmFooterBtn = document.getElementById('auraModalConfirmBtn');
     if (overlay) {
       overlay.querySelectorAll('[data-modal-close]').forEach(b => b.addEventListener('click', stopProfileCam));
     }
+
+    // Tab Switcher Logic
+    const panelInfo = document.getElementById('profPanelInfo');
+    const panelSecurity = document.getElementById('profPanelSecurity');
+    const errBoxEl = document.getElementById('selfProfErrBox');
+
+    function updateFooterConfirmLabel() {
+      if (!confirmFooterBtn) return;
+      if (activeModalTab === 'security') {
+        confirmFooterBtn.textContent = oldPwdVerified ? 'Simpan Sandi Baru →' : 'Verifikasi Sandi Lama →';
+      } else {
+        confirmFooterBtn.textContent = 'Simpan Profil →';
+      }
+    }
+
+    document.querySelectorAll('[data-prof-tab]').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        activeModalTab = tabBtn.dataset.profTab;
+        document.querySelectorAll('[data-prof-tab]').forEach(b => b.classList.toggle('is-active', b === tabBtn));
+        if (errBoxEl) errBoxEl.style.display = 'none';
+        if (activeModalTab === 'security') {
+          stopProfileCam();
+          if (panelInfo) panelInfo.style.display = 'none';
+          if (panelSecurity) panelSecurity.style.display = 'flex';
+        } else {
+          if (panelInfo) panelInfo.style.display = 'flex';
+          if (panelSecurity) panelSecurity.style.display = 'none';
+        }
+        updateFooterConfirmLabel();
+      });
+    });
 
     const previewEl = document.getElementById('selfProfAvatarPreview');
     const fileInput = document.getElementById('selfProfFileInput');
@@ -869,16 +936,16 @@
       });
     }
 
-    // Event Listeners: Verifikasi Kata Sandi Lama -> Buka Kolom Kata Sandi Baru
+    // Event Listeners: 2-Step Clean Password Verification & Match Indicator
+    const step1Card = document.getElementById('pwdStep1Card');
+    const step2Card = document.getElementById('pwdStep2Card');
     const oldPwdInput = document.getElementById('selfProfOldPwd');
     const verifyOldBtn = document.getElementById('selfProfVerifyOldBtn');
+    const resetStepBtn = document.getElementById('selfProfResetStepBtn');
     const oldPwdMsg = document.getElementById('selfProfOldPwdMsg');
-    const pwdBadge = document.getElementById('selfProfPwdBadge');
-    const newPwdBox = document.getElementById('selfProfNewPwdBox');
     const newPwdInput = document.getElementById('selfProfNewPwd');
     const confirmPwdInput = document.getElementById('selfProfConfirmPwd');
-    const toggleOldPwdBtn = document.getElementById('selfProfToggleOldPwd');
-    const toggleNewPwdBtn = document.getElementById('selfProfToggleNewPwd');
+    const matchHint = document.getElementById('selfProfMatchHint');
 
     function handleVerifyOldPassword() {
       if (!oldPwdInput) return;
@@ -887,55 +954,57 @@
       if (!enteredOld) {
         oldPwdVerified = false;
         if (oldPwdMsg) {
-          oldPwdMsg.textContent = 'Masukkan kata sandi lama Anda terlebih dahulu.';
+          oldPwdMsg.textContent = '✕ Mohon masukkan kata sandi saat ini terlebih dahulu.';
           oldPwdMsg.style.color = '#DC2626';
           oldPwdMsg.style.display = 'block';
         }
+        oldPwdInput.focus();
         return;
       }
       if (enteredOld === actualPwd) {
         oldPwdVerified = true;
-        if (oldPwdMsg) {
-          oldPwdMsg.textContent = '✓ Kata sandi lama cocok! Silakan buat kata sandi baru Anda di bawah ini.';
-          oldPwdMsg.style.color = '#059669';
-          oldPwdMsg.style.display = 'block';
-        }
-        if (pwdBadge) {
-          pwdBadge.textContent = '✓ Terverifikasi';
-          pwdBadge.className = 'badge badge--active';
-        }
-        if (newPwdBox) newPwdBox.style.display = 'grid';
+        if (oldPwdMsg) oldPwdMsg.style.display = 'none';
+        if (step1Card) step1Card.style.display = 'none';
+        if (step2Card) step2Card.style.display = 'flex';
         if (newPwdInput) {
           newPwdInput.disabled = false;
           newPwdInput.focus();
         }
         if (confirmPwdInput) confirmPwdInput.disabled = false;
+        updateFooterConfirmLabel();
       } else {
         oldPwdVerified = false;
         if (oldPwdMsg) {
-          oldPwdMsg.textContent = '✕ Kata sandi lama salah! Kolom kata sandi baru tetap dikunci.';
+          oldPwdMsg.textContent = '✕ Kata sandi saat ini tidak sesuai. Silakan coba lagi.';
           oldPwdMsg.style.color = '#DC2626';
           oldPwdMsg.style.display = 'block';
         }
-        if (pwdBadge) {
-          pwdBadge.textContent = 'Sandi Lama Salah';
-          pwdBadge.className = 'badge badge--danger';
-        }
-        if (newPwdBox) newPwdBox.style.display = 'none';
-        if (newPwdInput) {
-          newPwdInput.value = '';
-          newPwdInput.disabled = true;
-        }
-        if (confirmPwdInput) {
-          confirmPwdInput.value = '';
-          confirmPwdInput.disabled = true;
-        }
+        oldPwdInput.focus();
       }
     }
 
-    if (verifyOldBtn) {
-      verifyOldBtn.addEventListener('click', handleVerifyOldPassword);
+    function updateMatchIndicator() {
+      if (!matchHint || !newPwdInput || !confirmPwdInput) return;
+      const np = newPwdInput.value;
+      const cp = confirmPwdInput.value;
+      if (!cp) {
+        matchHint.style.display = 'none';
+        return;
+      }
+      matchHint.style.display = 'block';
+      if (np.length >= 4 && np === cp) {
+        matchHint.textContent = '✓ Kata sandi baru cocok dan siap disimpan.';
+        matchHint.style.color = '#059669';
+      } else if (np !== cp) {
+        matchHint.textContent = '✕ Konfirmasi kata sandi belum sama.';
+        matchHint.style.color = '#DC2626';
+      } else {
+        matchHint.textContent = 'Minimal 4 karakter.';
+        matchHint.style.color = '#D97706';
+      }
     }
+
+    if (verifyOldBtn) verifyOldBtn.addEventListener('click', handleVerifyOldPassword);
     if (oldPwdInput) {
       oldPwdInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -943,35 +1012,35 @@
           handleVerifyOldPassword();
         }
       });
-      oldPwdInput.addEventListener('input', () => {
-        if (oldPwdVerified && oldPwdInput.value !== String(prof.currentPassword || 'password123')) {
-          oldPwdVerified = false;
-          if (newPwdBox) newPwdBox.style.display = 'none';
-          if (newPwdInput) { newPwdInput.value = ''; newPwdInput.disabled = true; }
-          if (confirmPwdInput) { confirmPwdInput.value = ''; confirmPwdInput.disabled = true; }
-          if (pwdBadge) {
-            pwdBadge.textContent = 'Masukkan sandi lama untuk membuka';
-            pwdBadge.className = 'badge badge--info';
-          }
-          if (oldPwdMsg) oldPwdMsg.style.display = 'none';
-        }
+    }
+    if (resetStepBtn) {
+      resetStepBtn.addEventListener('click', () => {
+        oldPwdVerified = false;
+        if (oldPwdInput) oldPwdInput.value = '';
+        if (newPwdInput) { newPwdInput.value = ''; newPwdInput.disabled = true; }
+        if (confirmPwdInput) { confirmPwdInput.value = ''; confirmPwdInput.disabled = true; }
+        if (matchHint) matchHint.style.display = 'none';
+        if (step2Card) step2Card.style.display = 'none';
+        if (step1Card) step1Card.style.display = 'flex';
+        updateFooterConfirmLabel();
+        if (oldPwdInput) oldPwdInput.focus();
       });
     }
-    if (toggleOldPwdBtn && oldPwdInput) {
-      toggleOldPwdBtn.addEventListener('click', () => {
-        const isPwd = oldPwdInput.type === 'password';
-        oldPwdInput.type = isPwd ? 'text' : 'password';
-        toggleOldPwdBtn.textContent = isPwd ? 'Tutup' : 'Lihat';
+    if (newPwdInput) newPwdInput.addEventListener('input', updateMatchIndicator);
+    if (confirmPwdInput) confirmPwdInput.addEventListener('input', updateMatchIndicator);
+
+    function bindPwdToggle(btnId, inputEl) {
+      const btn = document.getElementById(btnId);
+      if (!btn || !inputEl) return;
+      btn.addEventListener('click', () => {
+        const isPwd = inputEl.type === 'password';
+        inputEl.type = isPwd ? 'text' : 'password';
+        btn.textContent = isPwd ? 'Tutup' : 'Lihat';
       });
     }
-    if (toggleNewPwdBtn && newPwdInput && confirmPwdInput) {
-      toggleNewPwdBtn.addEventListener('click', () => {
-        const isPwd = newPwdInput.type === 'password';
-        newPwdInput.type = isPwd ? 'text' : 'password';
-        confirmPwdInput.type = isPwd ? 'text' : 'password';
-        toggleNewPwdBtn.textContent = isPwd ? 'Sembunyikan' : 'Lihat';
-      });
-    }
+    bindPwdToggle('selfProfToggleOldPwd', oldPwdInput);
+    bindPwdToggle('selfProfToggleNewPwd', newPwdInput);
+    bindPwdToggle('selfProfToggleConfirmPwd', confirmPwdInput);
   }
 
   document.addEventListener('DOMContentLoaded', initShell);
