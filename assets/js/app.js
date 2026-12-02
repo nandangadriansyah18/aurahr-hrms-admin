@@ -564,6 +564,7 @@
     const canEditPosition = prof.role === 'SUPER_ADMIN' || prof.role === 'HR';
     let stagedAvatar = undefined; // undefined = tidak berubah, string = foto baru
     let stagedRemoveAvatar = false;
+    let oldPwdVerified = false;
     let camStream = null;
 
     function stopProfileCam() {
@@ -655,10 +656,36 @@
             </div>
           `}
 
-          <!-- OPSIONAL GANTI KATA SANDI -->
-          <div class="form-group">
-            <label class="form-label" for="selfProfNewPwd">Ubah Kata Sandi Baru <span style="font-weight:400;color:var(--text-muted);">(Kosongkan jika tidak ingin mengubah sandi)</span></label>
-            <input type="password" id="selfProfNewPwd" class="form-control mono" placeholder="Minimal 4 karakter..." autocomplete="new-password" />
+          <!-- KEAMANAN: VERIFIKASI SANDI LAMA SEBELUM GANTI SANDI BARU -->
+          <div style="padding:12px 14px;border-radius:12px;background:rgba(248,250,252,0.92);border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.78rem;font-weight:800;color:var(--text-primary);">🔐 Ganti Kata Sandi Pribadi <span style="font-weight:500;color:var(--text-muted);">(Opsional)</span></span>
+              <span id="selfProfPwdBadge" class="badge badge--info" style="font-size:0.68rem;">Masukkan sandi lama untuk membuka</span>
+            </div>
+
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="selfProfOldPwd">Kata Sandi Saat Ini (Lama)</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="password" id="selfProfOldPwd" class="form-control mono" placeholder="Ketik kata sandi lama Anda..." autocomplete="current-password" style="flex:1;" />
+                <button type="button" class="btn btn--sm btn--glass" id="selfProfToggleOldPwd" style="white-space:nowrap;">Lihat</button>
+                <button type="button" class="btn btn--sm btn--primary" id="selfProfVerifyOldBtn" style="white-space:nowrap;">Verifikasi</button>
+              </div>
+              <div id="selfProfOldPwdMsg" style="display:none;font-size:0.74rem;font-weight:600;margin-top:4px;"></div>
+            </div>
+
+            <div id="selfProfNewPwdBox" style="display:none;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding-top:8px;border-top:1px dashed var(--border-strong);">
+              <div class="form-group" style="margin:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <label class="form-label" for="selfProfNewPwd">Kata Sandi Baru <span class="req">*</span></label>
+                  <button type="button" id="selfProfToggleNewPwd" style="font-size:0.72rem;font-weight:700;color:var(--color-primary);">Lihat</button>
+                </div>
+                <input type="password" id="selfProfNewPwd" class="form-control mono" placeholder="Minimal 4 karakter..." autocomplete="new-password" disabled />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="selfProfConfirmPwd">Konfirmasi Sandi Baru <span class="req">*</span></label>
+                <input type="password" id="selfProfConfirmPwd" class="form-control mono" placeholder="Ulangi kata sandi baru..." autocomplete="new-password" disabled />
+              </div>
+            </div>
           </div>
 
           <div id="selfProfErrBox" style="display:none;padding:9px 12px;border-radius:9px;background:var(--status-danger-bg);color:#B91C1C;font-size:0.78rem;font-weight:600;"></div>
@@ -671,7 +698,9 @@
         const gender = document.getElementById('selfProfGender').value;
         const posEl = document.getElementById('selfProfPosition');
         const position = posEl ? posEl.value.trim() : prof.position;
+        const oldPassword = document.getElementById('selfProfOldPwd').value;
         const newPassword = document.getElementById('selfProfNewPwd').value.trim();
+        const confirmPassword = document.getElementById('selfProfConfirmPwd').value.trim();
         const errBox = document.getElementById('selfProfErrBox');
 
         if (name.length < 3) {
@@ -689,10 +718,24 @@
           errBox.style.display = 'block';
           return false;
         }
-        if (newPassword && newPassword.length < 4) {
-          errBox.textContent = 'Kata sandi baru minimal 4 karakter.';
-          errBox.style.display = 'block';
-          return false;
+
+        // Validasi alur ganti kata sandi (wajib lolos verifikasi sandi lama terlebih dahulu)
+        if (oldPassword.trim() !== '' || oldPwdVerified || newPassword !== '') {
+          if (!oldPwdVerified || oldPassword !== String(prof.currentPassword || 'password123')) {
+            errBox.textContent = 'Klik tombol "Verifikasi" dengan kata sandi lama yang benar terlebih dahulu untuk mengganti kata sandi (atau kosongkan kolom sandi lama jika tidak ingin mengganti sandi).';
+            errBox.style.display = 'block';
+            return false;
+          }
+          if (newPassword.length < 4) {
+            errBox.textContent = 'Kata sandi baru minimal 4 karakter.';
+            errBox.style.display = 'block';
+            return false;
+          }
+          if (newPassword !== confirmPassword) {
+            errBox.textContent = 'Konfirmasi kata sandi baru tidak cocok.';
+            errBox.style.display = 'block';
+            return false;
+          }
         }
 
         const updatePayload = {
@@ -701,7 +744,8 @@
           email,
           gender,
           position,
-          newPassword,
+          oldPassword: oldPwdVerified ? oldPassword : '',
+          newPassword: oldPwdVerified ? newPassword : '',
           removeAvatar: stagedRemoveAvatar
         };
         if (stagedAvatar !== undefined) {
@@ -822,6 +866,110 @@
       cancelCamBtn.addEventListener('click', () => {
         stopProfileCam();
         if (camBox) camBox.style.display = 'none';
+      });
+    }
+
+    // Event Listeners: Verifikasi Kata Sandi Lama -> Buka Kolom Kata Sandi Baru
+    const oldPwdInput = document.getElementById('selfProfOldPwd');
+    const verifyOldBtn = document.getElementById('selfProfVerifyOldBtn');
+    const oldPwdMsg = document.getElementById('selfProfOldPwdMsg');
+    const pwdBadge = document.getElementById('selfProfPwdBadge');
+    const newPwdBox = document.getElementById('selfProfNewPwdBox');
+    const newPwdInput = document.getElementById('selfProfNewPwd');
+    const confirmPwdInput = document.getElementById('selfProfConfirmPwd');
+    const toggleOldPwdBtn = document.getElementById('selfProfToggleOldPwd');
+    const toggleNewPwdBtn = document.getElementById('selfProfToggleNewPwd');
+
+    function handleVerifyOldPassword() {
+      if (!oldPwdInput) return;
+      const enteredOld = oldPwdInput.value;
+      const actualPwd = String(prof.currentPassword || 'password123');
+      if (!enteredOld) {
+        oldPwdVerified = false;
+        if (oldPwdMsg) {
+          oldPwdMsg.textContent = 'Masukkan kata sandi lama Anda terlebih dahulu.';
+          oldPwdMsg.style.color = '#DC2626';
+          oldPwdMsg.style.display = 'block';
+        }
+        return;
+      }
+      if (enteredOld === actualPwd) {
+        oldPwdVerified = true;
+        if (oldPwdMsg) {
+          oldPwdMsg.textContent = '✓ Kata sandi lama cocok! Silakan buat kata sandi baru Anda di bawah ini.';
+          oldPwdMsg.style.color = '#059669';
+          oldPwdMsg.style.display = 'block';
+        }
+        if (pwdBadge) {
+          pwdBadge.textContent = '✓ Terverifikasi';
+          pwdBadge.className = 'badge badge--active';
+        }
+        if (newPwdBox) newPwdBox.style.display = 'grid';
+        if (newPwdInput) {
+          newPwdInput.disabled = false;
+          newPwdInput.focus();
+        }
+        if (confirmPwdInput) confirmPwdInput.disabled = false;
+      } else {
+        oldPwdVerified = false;
+        if (oldPwdMsg) {
+          oldPwdMsg.textContent = '✕ Kata sandi lama salah! Kolom kata sandi baru tetap dikunci.';
+          oldPwdMsg.style.color = '#DC2626';
+          oldPwdMsg.style.display = 'block';
+        }
+        if (pwdBadge) {
+          pwdBadge.textContent = 'Sandi Lama Salah';
+          pwdBadge.className = 'badge badge--danger';
+        }
+        if (newPwdBox) newPwdBox.style.display = 'none';
+        if (newPwdInput) {
+          newPwdInput.value = '';
+          newPwdInput.disabled = true;
+        }
+        if (confirmPwdInput) {
+          confirmPwdInput.value = '';
+          confirmPwdInput.disabled = true;
+        }
+      }
+    }
+
+    if (verifyOldBtn) {
+      verifyOldBtn.addEventListener('click', handleVerifyOldPassword);
+    }
+    if (oldPwdInput) {
+      oldPwdInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleVerifyOldPassword();
+        }
+      });
+      oldPwdInput.addEventListener('input', () => {
+        if (oldPwdVerified && oldPwdInput.value !== String(prof.currentPassword || 'password123')) {
+          oldPwdVerified = false;
+          if (newPwdBox) newPwdBox.style.display = 'none';
+          if (newPwdInput) { newPwdInput.value = ''; newPwdInput.disabled = true; }
+          if (confirmPwdInput) { confirmPwdInput.value = ''; confirmPwdInput.disabled = true; }
+          if (pwdBadge) {
+            pwdBadge.textContent = 'Masukkan sandi lama untuk membuka';
+            pwdBadge.className = 'badge badge--info';
+          }
+          if (oldPwdMsg) oldPwdMsg.style.display = 'none';
+        }
+      });
+    }
+    if (toggleOldPwdBtn && oldPwdInput) {
+      toggleOldPwdBtn.addEventListener('click', () => {
+        const isPwd = oldPwdInput.type === 'password';
+        oldPwdInput.type = isPwd ? 'text' : 'password';
+        toggleOldPwdBtn.textContent = isPwd ? 'Tutup' : 'Lihat';
+      });
+    }
+    if (toggleNewPwdBtn && newPwdInput && confirmPwdInput) {
+      toggleNewPwdBtn.addEventListener('click', () => {
+        const isPwd = newPwdInput.type === 'password';
+        newPwdInput.type = isPwd ? 'text' : 'password';
+        confirmPwdInput.type = isPwd ? 'text' : 'password';
+        toggleNewPwdBtn.textContent = isPwd ? 'Sembunyikan' : 'Lihat';
       });
     }
   }

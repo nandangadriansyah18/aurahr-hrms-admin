@@ -366,6 +366,7 @@
       const cleanPhone = String(payload.phone || '').trim();
       const cleanGender = payload.gender === 'Perempuan' ? 'Perempuan' : 'Laki-laki';
       const cleanPos = String(payload.position || '').trim();
+      const oldPassword = String(payload.oldPassword || '');
       const newPassword = String(payload.newPassword || '').trim();
 
       if (cleanName.length < 3) {
@@ -380,8 +381,14 @@
       if (dupEmail) {
         return Promise.resolve({ ok: false, message: 'Email tersebut sudah dipakai akun lain.' });
       }
-      if (newPassword && newPassword.length < 4) {
-        return Promise.resolve({ ok: false, message: 'Kata sandi baru minimal 4 karakter.' });
+      if (newPassword) {
+        const currentStoredPwd = acc ? String(acc.password || 'password123') : 'password123';
+        if (!oldPassword || oldPassword !== currentStoredPwd) {
+          return Promise.resolve({ ok: false, message: 'Kata sandi lama tidak sesuai.' });
+        }
+        if (newPassword.length < 4) {
+          return Promise.resolve({ ok: false, message: 'Kata sandi baru minimal 4 karakter.' });
+        }
       }
 
       const removeAvatar = Boolean(payload.removeAvatar);
@@ -442,6 +449,7 @@
         phone: cleanPhone,
         gender: cleanGender,
         position: (sess.role === 'SUPER_ADMIN' || sess.role === 'HR') ? cleanPos : '',
+        oldPassword,
         newPassword,
         removeAvatar
       };

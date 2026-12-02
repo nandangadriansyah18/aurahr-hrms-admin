@@ -683,9 +683,19 @@ if ($method === 'POST') {
                 $phone = trim((string)($p['phone'] ?? ''));
                 $gender = in_array(($p['gender'] ?? ''), ['Laki-laki', 'Perempuan'], true) ? $p['gender'] : 'Laki-laki';
                 $position = trim((string)($p['position'] ?? ''));
+                $oldPassword = (string)($p['oldPassword'] ?? '');
                 $newPassword = trim((string)($p['newPassword'] ?? ''));
                 $removeAvatar = !empty($p['removeAvatar']);
                 $avatarChanged = array_key_exists('avatar', $p) || $removeAvatar;
+
+                if ($newPassword !== '') {
+                    $pwdChk = $pdo->prepare('SELECT password_hash FROM user_accounts WHERE id_user = ? OR nip = ? LIMIT 1');
+                    $pwdChk->execute([$userId, $nip]);
+                    $pwdRow = $pwdChk->fetch();
+                    if (!$pwdRow || (string)$pwdRow['password_hash'] !== $oldPassword) {
+                        jsonOut(['ok' => false, 'error' => 'Kata sandi lama tidak sesuai. Silakan periksa kembali.'], 403);
+                    }
+                }
 
                 if ($email !== '') {
                     $dupStmt = $pdo->prepare('SELECT id_user FROM user_accounts WHERE LOWER(email_login) = LOWER(?) AND id_user != ? AND nip != ? LIMIT 1');
