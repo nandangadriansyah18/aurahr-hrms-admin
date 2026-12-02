@@ -64,9 +64,6 @@
             <h1 class="page-header__title" id="essGreeting">Halo, Budi Santoso!</h1>
             <p class="page-header__subtitle" id="essSubProfile">Senior Frontend Engineer • Engineering &amp; Product (NIP: AUR-0108)</p>
           </div>
-          <div class="page-header__actions">
-            <button type="button" class="btn btn--glass" id="openPayslipBtn">Lihat Slip Gaji Digital</button>
-          </div>
         </section>
 
         <!-- BANNER PENGUMUMAN & JADWAL HARI LIBUR DI PALING ATAS PORTAL KARYAWAN -->
@@ -1040,7 +1037,8 @@
         });
       }
 
-      document.getElementById('openPayslipBtn').addEventListener('click', showPayslipModal);
+      const openPayslipTopBtn = document.getElementById('openPayslipBtn');
+      if (openPayslipTopBtn) openPayslipTopBtn.addEventListener('click', showPayslipModal);
       document.getElementById('payslipKpiCard').addEventListener('click', showPayslipModal);
       const toggleHolBtn = document.getElementById('toggleEssHolidayBtn');
       if (toggleHolBtn) {
