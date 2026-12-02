@@ -575,6 +575,9 @@
       }
     }
 
+    const ICON_EYE_OPEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const ICON_EYE_OFF = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
     const initSrc = resolveAssetUrl(prof.avatar);
     const previewInner = initSrc
       ? `<img src="${initSrc}" alt="Foto Profil" style="width:100%;height:100%;object-fit:cover;display:block;" />`
@@ -679,7 +682,7 @@
                 <label class="form-label" for="selfProfOldPwd">Kata Sandi Saat Ini <span class="req">*</span></label>
                 <div class="pwd-field">
                   <input type="password" id="selfProfOldPwd" class="form-control mono" placeholder="Masukkan kata sandi lama Anda..." autocomplete="current-password" />
-                  <button type="button" class="pwd-field__toggle" id="selfProfToggleOldPwd">Lihat</button>
+                  <button type="button" class="pwd-field__toggle" id="selfProfToggleOldPwd" aria-label="Lihat Kata Sandi" title="Lihat Kata Sandi">${ICON_EYE_OPEN}</button>
                 </div>
                 <div id="selfProfOldPwdMsg" style="display:none;font-size:0.75rem;font-weight:600;margin-top:6px;"></div>
               </div>
@@ -703,7 +706,7 @@
                 <label class="form-label" for="selfProfNewPwd">Kata Sandi Baru <span class="req">*</span></label>
                 <div class="pwd-field">
                   <input type="password" id="selfProfNewPwd" class="form-control mono" placeholder="Minimal 4 karakter..." autocomplete="new-password" disabled />
-                  <button type="button" class="pwd-field__toggle" id="selfProfToggleNewPwd">Lihat</button>
+                  <button type="button" class="pwd-field__toggle" id="selfProfToggleNewPwd" aria-label="Lihat Kata Sandi" title="Lihat Kata Sandi">${ICON_EYE_OPEN}</button>
                 </div>
               </div>
 
@@ -711,7 +714,7 @@
                 <label class="form-label" for="selfProfConfirmPwd">Konfirmasi Kata Sandi Baru <span class="req">*</span></label>
                 <div class="pwd-field">
                   <input type="password" id="selfProfConfirmPwd" class="form-control mono" placeholder="Ketik ulang kata sandi baru..." autocomplete="new-password" disabled />
-                  <button type="button" class="pwd-field__toggle" id="selfProfToggleConfirmPwd">Lihat</button>
+                  <button type="button" class="pwd-field__toggle" id="selfProfToggleConfirmPwd" aria-label="Lihat Kata Sandi" title="Lihat Kata Sandi">${ICON_EYE_OPEN}</button>
                 </div>
                 <div id="selfProfMatchHint" style="display:none;font-size:0.74rem;font-weight:700;margin-top:5px;"></div>
               </div>
@@ -1035,7 +1038,8 @@
       btn.addEventListener('click', () => {
         const isPwd = inputEl.type === 'password';
         inputEl.type = isPwd ? 'text' : 'password';
-        btn.textContent = isPwd ? 'Tutup' : 'Lihat';
+        btn.innerHTML = isPwd ? ICON_EYE_OFF : ICON_EYE_OPEN;
+        btn.setAttribute('title', isPwd ? 'Sembunyikan Kata Sandi' : 'Lihat Kata Sandi');
       });
     }
     bindPwdToggle('selfProfToggleOldPwd', oldPwdInput);

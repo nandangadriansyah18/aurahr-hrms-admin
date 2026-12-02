@@ -1381,21 +1381,23 @@ body.sidebar-collapsed .app-main {
   align-items: center;
 }
 .pwd-field .form-control {
-  padding-right: 72px;
+  padding-right: 44px;
 }
 .pwd-field__toggle {
   position: absolute;
-  right: 10px;
-  padding: 4px 8px;
-  border-radius: 7px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--color-primary);
-  background: rgba(79, 70, 229, 0.08);
-  transition: background var(--transition-fast);
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  background: transparent;
+  transition: color var(--transition-fast), background var(--transition-fast);
 }
 .pwd-field__toggle:hover {
-  background: rgba(79, 70, 229, 0.16);
+  color: var(--color-primary);
+  background: rgba(79, 70, 229, 0.1);
 }
 
 .toast-stack {

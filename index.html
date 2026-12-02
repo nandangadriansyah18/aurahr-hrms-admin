@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login Portal SDM — AuraHR</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./assets/css/style.css?v=20261202d" />
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261202e" />
   <style>
     .auth-shell {
       min-height: 100vh;
@@ -230,11 +230,13 @@
           </div>
 
           <div class="form-group" id="groupPassword">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <label for="loginPassword" class="form-label">Kata Sandi <span class="req">*</span></label>
-              <button type="button" id="togglePwdBtn" style="font-size:0.74rem;font-weight:700;color:var(--color-primary);">Lihat Sandi</button>
+            <label for="loginPassword" class="form-label">Kata Sandi <span class="req">*</span></label>
+            <div class="pwd-field">
+              <input type="password" id="loginPassword" name="aurahr_pwd" class="form-control" autocomplete="new-password" placeholder="Masukkan kata sandi" required />
+              <button type="button" class="pwd-field__toggle" id="togglePwdBtn" aria-label="Lihat Kata Sandi" title="Lihat Kata Sandi">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
             </div>
-            <input type="password" id="loginPassword" name="aurahr_pwd" class="form-control" autocomplete="new-password" placeholder="Masukkan kata sandi" required />
             <span class="form-error" id="errPassword">Kata sandi wajib diisi.</span>
           </div>
 
@@ -256,8 +258,8 @@
     </div>
   </main>
 
-  <script src="./assets/js/store.js?v=20261202d"></script>
-  <script src="./assets/js/app.js?v=20261202d"></script>
+  <script src="./assets/js/store.js?v=20261202e"></script>
+  <script src="./assets/js/app.js?v=20261202e"></script>
   <script>
     (function () {
       let selectedRole = 'HR';
@@ -338,10 +340,14 @@
         tab.addEventListener('click', () => activateRoleTab(tab.dataset.roleTab));
       });
 
+      const ICON_EYE_OPEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      const ICON_EYE_OFF = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
       document.getElementById('togglePwdBtn').addEventListener('click', function () {
         const isPwd = pwdInput.type === 'password';
         pwdInput.type = isPwd ? 'text' : 'password';
-        this.textContent = isPwd ? 'Sembunyikan' : 'Lihat Sandi';
+        this.innerHTML = isPwd ? ICON_EYE_OFF : ICON_EYE_OPEN;
+        this.setAttribute('title', isPwd ? 'Sembunyikan Kata Sandi' : 'Lihat Kata Sandi');
       });
 
       document.getElementById('forgotPwdBtn').addEventListener('click', () => {
@@ -572,18 +578,18 @@
             bodyHtml: `
               <div style="display:flex;flex-direction:column;gap:12px;">
                 <div class="form-group">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <label class="form-label" for="otpNewPwd">Kata Sandi Baru</label>
-                    <button type="button" id="toggleOtpNewPwd" style="font-size:0.74rem;font-weight:700;color:var(--color-primary);">Lihat Sandi</button>
+                  <label class="form-label" for="otpNewPwd">Kata Sandi Baru</label>
+                  <div class="pwd-field">
+                    <input type="password" id="otpNewPwd" class="form-control" placeholder="Minimal 4 karakter" />
+                    <button type="button" class="pwd-field__toggle" id="toggleOtpNewPwd" aria-label="Lihat Kata Sandi" title="Lihat Kata Sandi">${ICON_EYE_OPEN}</button>
                   </div>
-                  <input type="password" id="otpNewPwd" class="form-control" placeholder="Minimal 4 karakter" />
                 </div>
                 <div class="form-group">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <label class="form-label" for="otpConfirmPwd">Konfirmasi Kata Sandi Baru</label>
-                    <button type="button" id="toggleOtpConfirmPwd" style="font-size:0.74rem;font-weight:700;color:var(--color-primary);">Lihat Sandi</button>
+                  <label class="form-label" for="otpConfirmPwd">Konfirmasi Kata Sandi Baru</label>
+                  <div class="pwd-field">
+                    <input type="password" id="otpConfirmPwd" class="form-control" placeholder="Ulangi kata sandi baru" />
+                    <button type="button" class="pwd-field__toggle" id="toggleOtpConfirmPwd" aria-label="Lihat Kata Sandi" title="Lihat Kata Sandi">${ICON_EYE_OPEN}</button>
                   </div>
-                  <input type="password" id="otpConfirmPwd" class="form-control" placeholder="Ulangi kata sandi baru" />
                 </div>
                 <div id="otpStep3Err" style="display:none;padding:9px 12px;border-radius:9px;background:var(--status-danger-bg);color:#B91C1C;font-size:0.78rem;font-weight:600;"></div>
               </div>
@@ -621,14 +627,16 @@
             toggleNewBtn.addEventListener('click', function () {
               const isPwd = newPwdEl.type === 'password';
               newPwdEl.type = isPwd ? 'text' : 'password';
-              this.textContent = isPwd ? 'Sembunyikan' : 'Lihat Sandi';
+              this.innerHTML = isPwd ? ICON_EYE_OFF : ICON_EYE_OPEN;
+              this.setAttribute('title', isPwd ? 'Sembunyikan Kata Sandi' : 'Lihat Kata Sandi');
             });
           }
           if (toggleConfirmBtn && confirmPwdEl) {
             toggleConfirmBtn.addEventListener('click', function () {
               const isPwd = confirmPwdEl.type === 'password';
               confirmPwdEl.type = isPwd ? 'text' : 'password';
-              this.textContent = isPwd ? 'Sembunyikan' : 'Lihat Sandi';
+              this.innerHTML = isPwd ? ICON_EYE_OFF : ICON_EYE_OPEN;
+              this.setAttribute('title', isPwd ? 'Sembunyikan Kata Sandi' : 'Lihat Kata Sandi');
             });
           }
         }
