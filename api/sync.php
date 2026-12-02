@@ -407,6 +407,12 @@ if ($method === 'POST') {
                     $exists = (bool)$chk->fetch();
                 }
 
+                $hasAvatarKey = array_key_exists('avatar', $p);
+                $removeAvatar = !empty($p['removeAvatar']);
+                $savedEmpAvatar = ($hasAvatarKey || $removeAvatar)
+                    ? saveProfilePhoto($p['avatar'] ?? null, (string)($p['nip'] ?? $empId), $removeAvatar)
+                    : null;
+
                 if ($exists) {
                     $upd = $pdo->prepare('
                         UPDATE employees
@@ -421,21 +427,25 @@ if ($method === 'POST') {
                         $activeInt, (float)$p['baseSalary'], (float)($p['allowance'] ?? 0),
                         $deptId, $posId, $empId
                     ]);
-                    $updAcc = $pdo->prepare('UPDATE user_accounts SET nip = ?, email_login = ?, status_akun = ? WHERE id_karyawan = ?');
-                    $updAcc->execute([$p['nip'], $p['email'], $activeInt, $empId]);
+                    $updAcc = $pdo->prepare('UPDATE user_accounts SET nip = ?, nama_akun = ?, email_login = ?, no_telepon = ?, status_akun = ? WHERE id_karyawan = ?');
+                    $updAcc->execute([$p['nip'], $p['name'], $p['email'], $p['phone'] ?? '', $activeInt, $empId]);
+                    if ($hasAvatarKey || $removeAvatar) {
+                        $pdo->prepare('UPDATE employees SET foto_profil = ? WHERE id_karyawan = ?')->execute([$savedEmpAvatar, $empId]);
+                        $pdo->prepare('UPDATE user_accounts SET foto_profil = ? WHERE id_karyawan = ? OR nip = ?')->execute([$savedEmpAvatar, $empId, $p['nip']]);
+                    }
                 } else {
                     if ($empId === '') $empId = 'EMP-' . strtoupper(substr(uniqid(), -6));
                     $ins = $pdo->prepare('
                         INSERT INTO employees
                         (id_karyawan, nip, nama_lengkap, email, no_telepon, jenis_kelamin, tanggal_masuk,
-                         status_kontrak, status_aktif, gaji_pokok, tunjangan, id_dept, id_jabatan, akun_tersinkron)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                         status_kontrak, status_aktif, gaji_pokok, tunjangan, id_dept, id_jabatan, foto_profil, akun_tersinkron)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
                     ');
                     $ins->execute([
                         $empId, $p['nip'], $p['name'], $p['email'], $p['phone'] ?? '',
                         $p['gender'] ?? 'Laki-laki', $p['joinDate'], $p['contract'] ?? 'Tetap',
                         $activeInt, (float)$p['baseSalary'], (float)($p['allowance'] ?? 0),
-                        $deptId, $posId
+                        $deptId, $posId, $savedEmpAvatar
                     ]);
 
                     // Auto-create ESS account if email/nip doesn't exist
@@ -443,8 +453,8 @@ if ($method === 'POST') {
                     $chkAcc->execute([$p['email'], $p['nip']]);
                     if (!$chkAcc->fetch()) {
                         $accId = 'ACC-' . strtoupper(substr(uniqid(), -5));
-                        $insAcc = $pdo->prepare('INSERT INTO user_accounts (id_user, id_karyawan, nip, email_login, password_hash, role_akses, status_akun) VALUES (?, ?, ?, ?, ?, ?, ?)');
-                        $insAcc->execute([$accId, $empId, $p['nip'], $p['email'], 'password123', 'KARYAWAN', $activeInt]);
+                        $insAcc = $pdo->prepare('INSERT INTO user_accounts (id_user, id_karyawan, nip, nama_akun, email_login, no_telepon, password_hash, role_akses, status_akun, foto_profil) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+                        $insAcc->execute([$accId, $empId, $p['nip'], $p['name'], $p['email'], $p['phone'] ?? '', 'password123', 'KARYAWAN', $activeInt, $savedEmpAvatar]);
                     }
                 }
                 jsonOut(['ok' => true, 'id' => $empId]);

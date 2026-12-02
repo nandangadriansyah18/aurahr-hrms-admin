@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard SDM — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261202e" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261202f" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body data-base=".." data-page="dashboard">
@@ -97,7 +97,7 @@
 
         <!-- ROW 1: 4 KPI STAT CARDS -->
         <section class="kpi-grid" aria-label="Indikator Utama SDM">
-          <article class="glass-card stat-card glass-card--interactive">
+          <article class="glass-card stat-card glass-card--interactive" id="kpiCardEmployees" style="cursor:pointer;" title="Klik untuk membuka Direktori Data Master Karyawan">
             <div class="stat-card__top">
               <span class="stat-card__label">Total Karyawan Aktif</span>
               <div class="stat-card__icon stat-card__icon--indigo">
@@ -111,7 +111,7 @@
             </div>
           </article>
 
-          <article class="glass-card stat-card glass-card--interactive">
+          <article class="glass-card stat-card glass-card--interactive" id="kpiCardAttendance" style="cursor:pointer;" title="Klik untuk melihat Log Presensi Harian">
             <div class="stat-card__top">
               <span class="stat-card__label">Kehadiran Hari Ini</span>
               <div class="stat-card__icon stat-card__icon--emerald">
@@ -124,7 +124,7 @@
             </div>
           </article>
 
-          <article class="glass-card stat-card glass-card--interactive">
+          <article class="glass-card stat-card glass-card--interactive" id="kpiCardLeaves" style="cursor:pointer;" title="Klik untuk meninjau Pengajuan Cuti Karyawan">
             <div class="stat-card__top">
               <span class="stat-card__label">Pengajuan Cuti Pending</span>
               <div class="stat-card__icon stat-card__icon--amber">
@@ -137,7 +137,7 @@
             </div>
           </article>
 
-          <article class="glass-card stat-card glass-card--interactive">
+          <article class="glass-card stat-card glass-card--interactive" id="kpiCardPayroll" style="cursor:pointer;" title="Klik untuk membuka Laporan & Rekapitulasi Payroll">
             <div class="stat-card__top">
               <span class="stat-card__label">Estimasi Payroll (THP)</span>
               <div class="stat-card__icon stat-card__icon--sky">
@@ -196,7 +196,7 @@
         </section>
 
         <!-- ROW 3: INTERACTIVE LEAVE APPROVAL TABLE (CONNECTED TO ESS) -->
-        <section class="glass-card">
+        <section class="glass-card" id="hrLeaveSection">
           <div class="section-head" style="align-items:flex-start;flex-wrap:wrap;gap:12px;">
             <div>
               <h2 class="section-head__title">Pengajuan Cuti &amp; Izin Karyawan</h2>
@@ -239,7 +239,7 @@
         </section>
 
         <!-- ROW 4: LIVE EMPLOYEE ATTENDANCE LOG (CHECK-IN / CHECK-OUT) -->
-        <section class="glass-card">
+        <section class="glass-card" id="hrAttendanceSection">
           <div class="section-head" style="align-items:flex-start;flex-wrap:wrap;gap:12px;">
             <div>
               <h2 class="section-head__title">Log Presensi Masuk &amp; Keluar Karyawan</h2>
@@ -283,8 +283,8 @@
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261202e"></script>
-  <script src="../assets/js/app.js?v=20261202e"></script>
+  <script src="../assets/js/store.js?v=20261202f"></script>
+  <script src="../assets/js/app.js?v=20261202f"></script>
   <script>
     (function () {
       function toLocalIso(d = new Date()) {
@@ -430,6 +430,14 @@
             responsive: true,
             maintainAspectRatio: false,
             cutout: '68%',
+            onClick: (_evt, elements) => {
+              if (elements && elements.length > 0) {
+                const chosenDept = depts[elements[0].index];
+                if (chosenDept) {
+                  window.location.href = `./data-master.html?dept=${encodeURIComponent(chosenDept.name)}`;
+                }
+              }
+            },
             plugins: { legend: { display: false } }
           }
         });
@@ -438,13 +446,13 @@
         document.getElementById('deptLegendList').innerHTML = depts.map((d, idx) => {
           const pct = Math.round((d.headcount / totalActive) * 100);
           return `
-            <div style="display:flex;align-items:center;justify-content:space-between;">
+            <a href="./data-master.html?dept=${encodeURIComponent(d.name)}" title="Klik untuk filter karyawan divisi ${d.name}" style="display:flex;align-items:center;justify-content:space-between;padding:4px 7px;margin:0 -7px;border-radius:8px;transition:background 0.16s ease;" onmouseover="this.style.background='rgba(79,70,229,0.07)'" onmouseout="this.style.background='transparent'">
               <span style="display:flex;align-items:center;gap:8px;font-weight:600;">
                 <span style="width:9px;height:9px;border-radius:50%;background:${palette[idx % palette.length]};"></span>
                 ${d.name}
               </span>
-              <span class="mono" style="color:var(--text-secondary);">${d.headcount} org (${pct}%)</span>
-            </div>
+              <span class="mono" style="color:var(--text-secondary);">${d.headcount} org (${pct}%) →</span>
+            </a>
           `;
         }).join('');
       }
@@ -854,6 +862,28 @@
           });
         });
       }
+
+      // Klik interaktif pada 4 Kartu KPI Utama Dashboard
+      document.getElementById('kpiCardEmployees')?.addEventListener('click', () => {
+        window.location.href = './data-master.html';
+      });
+      document.getElementById('kpiCardAttendance')?.addEventListener('click', () => {
+        document.getElementById('hrAttendanceSection')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('kpiCardLeaves')?.addEventListener('click', () => {
+        currentLeaveFilter = 'Pending';
+        currentLeavePeriod = 'all';
+        const lpSel = document.getElementById('leavePeriodSelect');
+        if (lpSel) lpSel.value = 'all';
+        document.querySelectorAll('[data-leave-filter]').forEach(b => {
+          b.className = `btn btn--sm ${b.dataset.leaveFilter === 'Pending' ? 'btn--primary' : 'btn--glass'}`;
+        });
+        renderLeaveTable();
+        document.getElementById('hrLeaveSection')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('kpiCardPayroll')?.addEventListener('click', () => {
+        window.location.href = './laporan.html';
+      });
 
       window.addEventListener('aurahr:profile-updated', () => {
         renderMetricsAndGreeting();

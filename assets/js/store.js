@@ -517,9 +517,14 @@
             acc.name = db.employees[idx].name;
             acc.email = db.employees[idx].email;
             acc.active = db.employees[idx].active !== false;
+            if (Object.prototype.hasOwnProperty.call(payload, 'avatar')) {
+              acc.avatar = payload.avatar;
+            }
           }
           saveDB(db);
-          pushToPhp('saveEmployee', db.employees[idx]);
+          const syncBody = Object.assign({}, db.employees[idx]);
+          if (payload.removeAvatar) syncBody.removeAvatar = true;
+          pushToPhp('saveEmployee', syncBody);
           return { mode: 'edit', employee: db.employees[idx] };
         }
       }

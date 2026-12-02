@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Form Tambah / Edit Karyawan — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261202e" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261202f" />
 </head>
 <body data-base=".." data-page="form">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -92,13 +92,20 @@
 
           <!-- SECTION 1: IDENTITAS PEGAWAI -->
           <section class="glass-card">
-            <div class="section-head">
+            <div class="section-head" style="align-items:center;flex-wrap:wrap;gap:12px;">
               <div style="display:flex;align-items:center;gap:14px;">
-                <div class="avatar" id="liveAvatarPreview" style="width:46px;height:46px;font-size:1rem;">AU</div>
+                <div class="avatar" id="liveAvatarPreview" style="width:52px;height:52px;font-size:1.05rem;">AU</div>
                 <div>
                   <h2 class="section-head__title">1. Identitas Pegawai</h2>
-                  <p class="section-head__sub">Data personal dan kontak resmi perusahaan terdaftar.</p>
+                  <p class="section-head__sub">Data personal, foto profil, dan kontak resmi perusahaan terdaftar.</p>
                 </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <label class="btn btn--sm btn--glass" style="cursor:pointer;">
+                  📁 Unggah Foto Profil
+                  <input type="file" id="empAvatarInput" accept="image/*" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn--sm btn--glass" id="empRemoveAvatarBtn" style="display:none;color:var(--status-danger);">Hapus Foto</button>
               </div>
             </div>
 
@@ -270,8 +277,8 @@
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261202e"></script>
-  <script src="../assets/js/app.js?v=20261202e"></script>
+  <script src="../assets/js/store.js?v=20261202f"></script>
+  <script src="../assets/js/app.js?v=20261202f"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
@@ -288,6 +295,58 @@
       const fActive = document.getElementById('empActive');
       const fSalary = document.getElementById('empSalary');
       const fAllowance = document.getElementById('empAllowance');
+      const liveAvatarEl = document.getElementById('liveAvatarPreview');
+      const empAvatarInput = document.getElementById('empAvatarInput');
+      const empRemoveAvatarBtn = document.getElementById('empRemoveAvatarBtn');
+      let currentEmpAvatar = null;
+      let stagedEmpAvatar = undefined; // undefined = tidak berubah
+      let removeEmpAvatar = false;
+
+      function renderFormAvatarPreview() {
+        const activeSrc = removeEmpAvatar ? null : (stagedEmpAvatar || AuraApp.resolveAssetUrl(currentEmpAvatar));
+        if (activeSrc) {
+          liveAvatarEl.innerHTML = `<img src="${activeSrc}" alt="Foto Profil" />`;
+          if (empRemoveAvatarBtn) empRemoveAvatarBtn.style.display = 'inline-flex';
+        } else {
+          liveAvatarEl.textContent = AuraApp.initials(fName.value || 'AU');
+          if (empRemoveAvatarBtn) empRemoveAvatarBtn.style.display = 'none';
+        }
+      }
+
+      if (empAvatarInput) {
+        empAvatarInput.addEventListener('change', () => {
+          const file = empAvatarInput.files && empAvatarInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = 256;
+              canvas.height = 256;
+              const ctx = canvas.getContext('2d');
+              const side = Math.min(img.naturalWidth || 256, img.naturalHeight || 256);
+              const sx = Math.max(0, ((img.naturalWidth || 256) - side) / 2);
+              const sy = Math.max(0, ((img.naturalHeight || 256) - side) / 2);
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, 256, 256);
+              stagedEmpAvatar = canvas.toDataURL('image/jpeg', 0.86);
+              removeEmpAvatar = false;
+              renderFormAvatarPreview();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (empRemoveAvatarBtn) {
+        empRemoveAvatarBtn.addEventListener('click', () => {
+          stagedEmpAvatar = undefined;
+          removeEmpAvatar = true;
+          currentEmpAvatar = null;
+          renderFormAvatarPreview();
+        });
+      }
 
       function updateRemunerationPreview() {
         const base = Math.max(0, Number(fSalary.value) || 0);
@@ -324,7 +383,8 @@
             document.getElementById('breadcrumbFormTitle').textContent = 'Edit Data Karyawan';
             document.getElementById('formModeBadge').textContent = 'Mode: Pembaruan Data';
             document.getElementById('submitFormBtn').textContent = 'Simpan Perubahan';
-            document.getElementById('liveAvatarPreview').textContent = AuraApp.initials(emp.name);
+            currentEmpAvatar = emp.avatar || null;
+            renderFormAvatarPreview();
           }
         } else {
           fNip.value = AuraStore.generateNextNip();
@@ -359,7 +419,7 @@
 
       function validateName() {
         const ok = fName.value.trim().length >= 3;
-        document.getElementById('liveAvatarPreview').textContent = AuraApp.initials(fName.value || 'AU');
+        renderFormAvatarPreview();
         return setFieldState('grpName', fName, ok);
       }
 
@@ -430,6 +490,12 @@
           baseSalary: Number(fSalary.value),
           allowance: Number(fAllowance.value)
         };
+        if (stagedEmpAvatar !== undefined) {
+          payload.avatar = stagedEmpAvatar;
+        } else if (removeEmpAvatar) {
+          payload.avatar = null;
+          payload.removeAvatar = true;
+        }
         if (fId.value) payload.id = fId.value;
         const result = AuraStore.saveEmployee(payload);
 
