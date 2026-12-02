@@ -4,3 +4,5 @@ node_modules/
 .vercel/
 uploads/presensi/*
 !uploads/presensi/.gitkeep
+uploads/profil/*
+!uploads/profil/.gitkeep

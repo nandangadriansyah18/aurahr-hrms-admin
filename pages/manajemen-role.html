@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Manajemen Role (RBAC) &amp; Departemen — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261202a" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261202b" />
 </head>
 <body data-base=".." data-page="rbac">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -219,8 +219,8 @@
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261202a"></script>
-  <script src="../assets/js/app.js?v=20261202a"></script>
+  <script src="../assets/js/store.js?v=20261202b"></script>
+  <script src="../assets/js/app.js?v=20261202b"></script>
   <script>
     (function () {
       let currentRoleFilter = 'ALL';
@@ -335,11 +335,12 @@
             ? 'background:rgba(245,158,11,0.08);'
             : (isTopNewest ? 'background:rgba(79,70,229,0.04);' : '');
 
+          const otpAcc = AuraStore.getAccounts().find(a => a.nip === req.nip || a.id === req.userId);
           return `
             <tr style="${rowStyle}">
               <td>
                 <div class="emp-cell">
-                  <div class="avatar">${AuraApp.initials(req.name)}</div>
+                  ${AuraApp.avatarHtml(req.name, otpAcc ? otpAcc.avatar : null)}
                   <div>
                     <div class="emp-cell__name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                       <span>${req.name}</span>
@@ -488,7 +489,7 @@
             <tr style="${!acc.active ? 'opacity:0.68;' : ''}">
               <td>
                 <div class="emp-cell">
-                  <div class="avatar">${AuraApp.initials(acc.name)}</div>
+                  ${AuraApp.avatarHtml(acc.name, acc.avatar)}
                   <div>
                     <div class="emp-cell__name">${acc.name}</div>
                     <div class="emp-cell__email">${acc.email}</div>
@@ -791,6 +792,8 @@
           renderRbacPage();
         });
       }
+
+      window.addEventListener('aurahr:profile-updated', renderRbacPage);
 
       document.addEventListener('DOMContentLoaded', () => {
         renderRbacPage();

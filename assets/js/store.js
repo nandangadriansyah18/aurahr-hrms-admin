@@ -298,10 +298,11 @@
       const session = {
         id: acc.id,
         nip: acc.nip,
-        name: acc.name,
+        name: emp ? emp.name : acc.name,
         email: acc.email,
         role: acc.role,
-        title: emp ? emp.position : (acc.role === 'SUPER_ADMIN' ? 'System Administrator' : 'Staff')
+        title: emp ? emp.position : (acc.role === 'SUPER_ADMIN' ? 'System Administrator' : 'Staff'),
+        avatar: acc.avatar || (emp ? emp.avatar : null) || null
       };
       acc.lastLogin = 'Baru saja';
       saveDB(db);
@@ -317,13 +318,156 @@
       const session = {
         id: acc.id,
         nip: acc.nip,
-        name: acc.name,
+        name: emp ? emp.name : acc.name,
         email: acc.email,
         role: acc.role,
-        title: emp ? emp.position : acc.role
+        title: emp ? emp.position : acc.role,
+        avatar: acc.avatar || (emp ? emp.avatar : null) || null
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       return session;
+    },
+
+    getOwnProfile() {
+      const db = loadDB();
+      const sess = this.getSession();
+      if (!sess) return null;
+      const acc = (db.accounts || []).find(a => a.id === sess.id || a.nip === sess.nip) || {};
+      const emp = (db.employees || []).find(e => e.nip === (acc.nip || sess.nip)) || null;
+      return {
+        userId: acc.id || sess.id,
+        nip: acc.nip || sess.nip,
+        name: (emp && emp.name) || acc.name || sess.name || '',
+        email: acc.email || (emp && emp.email) || sess.email || '',
+        phone: (emp && emp.phone) || acc.phone || '',
+        gender: (emp && emp.gender) || 'Laki-laki',
+        dept: (emp && emp.dept) || acc.dept || '-',
+        position: (emp && emp.position) || acc.position || sess.title || '',
+        contract: (emp && emp.contract) || 'Tetap',
+        role: acc.role || sess.role,
+        avatar: acc.avatar || (emp && emp.avatar) || sess.avatar || null,
+        hasEmployeeRecord: Boolean(emp),
+        currentPassword: acc.password || 'password123'
+      };
+    },
+
+    updateOwnProfile(payload) {
+      const db = loadDB();
+      const sess = this.getSession();
+      if (!sess) return Promise.resolve({ ok: false, message: 'Sesi login tidak ditemukan.' });
+
+      const acc = (db.accounts || []).find(a => a.id === sess.id || a.nip === sess.nip);
+      const emp = (db.employees || []).find(e => e.nip === (acc ? acc.nip : sess.nip));
+      const nip = (acc && acc.nip) || sess.nip;
+      const userId = (acc && acc.id) || sess.id;
+
+      const cleanName = String(payload.name || '').trim();
+      const cleanEmail = String(payload.email || '').trim();
+      const cleanPhone = String(payload.phone || '').trim();
+      const cleanGender = payload.gender === 'Perempuan' ? 'Perempuan' : 'Laki-laki';
+      const cleanPos = String(payload.position || '').trim();
+      const newPassword = String(payload.newPassword || '').trim();
+
+      if (cleanName.length < 3) {
+        return Promise.resolve({ ok: false, message: 'Nama lengkap minimal 3 karakter.' });
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return Promise.resolve({ ok: false, message: 'Format email tidak valid.' });
+      }
+      const dupEmail = (db.accounts || []).some(a =>
+        a.id !== userId && a.nip !== nip && String(a.email || '').toLowerCase() === cleanEmail.toLowerCase()
+      );
+      if (dupEmail) {
+        return Promise.resolve({ ok: false, message: 'Email tersebut sudah dipakai akun lain.' });
+      }
+      if (newPassword && newPassword.length < 4) {
+        return Promise.resolve({ ok: false, message: 'Kata sandi baru minimal 4 karakter.' });
+      }
+
+      const removeAvatar = Boolean(payload.removeAvatar);
+      const hasNewAvatar = Object.prototype.hasOwnProperty.call(payload, 'avatar');
+      let nextAvatar = (acc && acc.avatar) || (emp && emp.avatar) || sess.avatar || null;
+      if (removeAvatar) {
+        nextAvatar = null;
+      } else if (hasNewAvatar) {
+        nextAvatar = payload.avatar || null;
+      }
+
+      if (acc) {
+        acc.name = cleanName;
+        acc.email = cleanEmail;
+        acc.phone = cleanPhone;
+        acc.avatar = nextAvatar;
+        if (cleanPos) acc.position = cleanPos;
+        if (newPassword) acc.password = newPassword;
+      }
+      if (emp) {
+        emp.name = cleanName;
+        emp.email = cleanEmail;
+        emp.phone = cleanPhone;
+        emp.gender = cleanGender;
+        emp.avatar = nextAvatar;
+        if (cleanPos && (sess.role === 'SUPER_ADMIN' || sess.role === 'HR')) {
+          emp.position = cleanPos;
+        }
+      }
+
+      // Sinkronkan nama pada riwayat cuti & presensi agar tampilan konsisten
+      (db.leaveRequests || []).forEach(l => {
+        if (l.nip === nip) l.employeeName = cleanName;
+      });
+      (db.essAttendances || []).forEach(a => {
+        if (a.nip === nip) a.employeeName = cleanName;
+      });
+
+      const updatedSession = Object.assign({}, sess, {
+        name: cleanName,
+        email: cleanEmail,
+        title: (emp && emp.position) || cleanPos || sess.title,
+        avatar: nextAvatar
+      });
+      localStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
+      saveDB(db);
+
+      const url = getApiUrl();
+      if (!remoteEnabled || !url) {
+        return Promise.resolve({ ok: true, profile: this.getOwnProfile() });
+      }
+
+      const phpPayload = {
+        userId,
+        nip,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        gender: cleanGender,
+        position: (sess.role === 'SUPER_ADMIN' || sess.role === 'HR') ? cleanPos : '',
+        newPassword,
+        removeAvatar
+      };
+      if (hasNewAvatar) phpPayload.avatar = payload.avatar;
+
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'updateOwnProfile', payload: phpPayload })
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.ok === false) {
+            return { ok: false, message: res.error || 'Gagal menyimpan profil ke server.' };
+          }
+          if (res && (hasNewAvatar || removeAvatar)) {
+            const finalAvatar = res.avatar || null;
+            if (acc) acc.avatar = finalAvatar;
+            if (emp) emp.avatar = finalAvatar;
+            updatedSession.avatar = finalAvatar;
+            localStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
+            saveDB(db);
+          }
+          return { ok: true, profile: this.getOwnProfile() };
+        })
+        .catch(() => ({ ok: true, profile: this.getOwnProfile() }));
     },
 
     logout() {
@@ -508,9 +652,11 @@
       return (db.accounts || []).map(acc => {
         const emp = empByNip.get(String(acc.nip || '').toUpperCase());
         return Object.assign({}, acc, {
+          name: (emp && emp.name) || acc.name,
           dept: acc.dept && acc.dept !== '-' ? acc.dept : (emp ? emp.dept : '-'),
           position: acc.position || (emp ? emp.position : ''),
-          phone: acc.phone || (emp ? emp.phone : '')
+          phone: acc.phone || (emp ? emp.phone : ''),
+          avatar: acc.avatar || (emp ? emp.avatar : null) || null
         });
       }).sort((a, b) => {
         const ra = roleOrder[a.role] ?? 9;

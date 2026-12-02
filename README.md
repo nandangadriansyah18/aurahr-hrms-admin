@@ -17,6 +17,7 @@ Proyek **Pemrograman Web 2** — Aplikasi *Human Resource Management System* (**
 ### 1. Portal Login Multi-Role & Reset Sandi OTP WhatsApp (`index.html`)
 - **Autentikasi RBAC Ketat:** Login menggunakan Email Kantor atau NIP dengan tab pemilih *Role* (*Super Admin*, *HR Management*, *Portal Karyawan*) dan pengalihan rute otomatis sesuai hak akses.
 - **Lupa Kata Sandi 3 Tahap via WhatsApp (`wa.me`):** Pengguna mengajukan permintaan OTP 6 digit ke **Super Admin** → Super Admin menyetujui & mengirim kode resmi ke WhatsApp pemohon (atau menyalin langsung) → pengguna memverifikasi OTP dan menyimpan sandi baru yang tersinkron ke MySQL.
+- **Edit Profil Mandiri & Foto Profil Lintas Role:** Setiap aktor (*Super Admin*, *HR Management*, & *Karyawan*) dapat mengklik *User Profile Pill* di kanan atas halaman mana pun untuk memperbarui nama, email login, nomor HP/WhatsApp, kata sandi pribadi, serta mengunggah/memotret **Foto Profil** (disimpan ke `uploads/profil/`) sesuai kewenangan masing-masing *role*.
 
 ### 2. HR Management Workspace (`dashboard.html`, `data-master.html`, `form.html`, `laporan.html`)
 - **Dashboard Analitik SDM:**

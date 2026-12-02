@@ -47,6 +47,35 @@
       .toUpperCase();
   }
 
+  function resolveAssetUrl(url) {
+    if (!url) return '';
+    const s = String(url);
+    if (/^(data:|https?:|blob:|\/|\.)/i.test(s)) return s;
+    return `${getBasePath()}/${s}`;
+  }
+
+  function avatarHtml(name, avatarUrl, extraStyle = '') {
+    const src = resolveAssetUrl(avatarUrl);
+    if (src) {
+      return `<div class="avatar" style="${extraStyle}"><img src="${src}" alt="${String(name || 'Avatar').replace(/"/g, '&quot;')}" /></div>`;
+    }
+    return `<div class="avatar" style="${extraStyle}">${initials(name)}</div>`;
+  }
+
+  function cropSquareAvatarDataUrl(sourceImgOrVideo, size = 256) {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const sw = sourceImgOrVideo.videoWidth || sourceImgOrVideo.naturalWidth || sourceImgOrVideo.width || size;
+    const sh = sourceImgOrVideo.videoHeight || sourceImgOrVideo.naturalHeight || sourceImgOrVideo.height || size;
+    const side = Math.min(sw, sh);
+    const sx = Math.max(0, (sw - side) / 2);
+    const sy = Math.max(0, (sh - side) / 2);
+    ctx.drawImage(sourceImgOrVideo, sx, sy, side, side, 0, 0, size, size);
+    return canvas.toDataURL('image/jpeg', 0.86);
+  }
+
   function contractBadge(contract) {
     const map = {
       'Tetap': 'badge--active',
@@ -261,15 +290,40 @@
       }
     }
 
-    // Populate User Profile Pill
+    // Populate User Profile Pill & Bind Self-Profile Editor Modal
+    const prof = (window.AuraStore.getOwnProfile && window.AuraStore.getOwnProfile()) || session;
     const nameEl = document.getElementById('topbarUserName');
     const roleEl = document.getElementById('topbarUserRole');
     const avatarEl = document.getElementById('topbarUserAvatar');
     const notifBadge = document.getElementById('topbarNotifCount');
+    const userPillEl = avatarEl ? avatarEl.closest('.user-pill') : document.querySelector('.user-pill');
 
-    if (nameEl) nameEl.textContent = session.name;
-    if (roleEl) roleEl.textContent = session.role === 'SUPER_ADMIN' ? 'Super Admin' : (session.role === 'HR' ? 'HR Management' : 'Karyawan');
-    if (avatarEl) avatarEl.textContent = initials(session.name);
+    if (nameEl) nameEl.textContent = prof.name || session.name;
+    if (roleEl) {
+      const rLabel = session.role === 'SUPER_ADMIN' ? 'Super Admin' : (session.role === 'HR' ? 'HR Management' : 'Karyawan');
+      roleEl.textContent = `${rLabel} • Edit Profil ✎`;
+    }
+    if (avatarEl) {
+      const avSrc = resolveAssetUrl(prof.avatar || session.avatar);
+      if (avSrc) {
+        avatarEl.innerHTML = `<img src="${avSrc}" alt="Foto Profil" />`;
+      } else {
+        avatarEl.textContent = initials(prof.name || session.name);
+      }
+    }
+    if (userPillEl && !userPillEl.dataset.boundProfileModal) {
+      userPillEl.dataset.boundProfileModal = '1';
+      userPillEl.setAttribute('title', 'Klik untuk mengedit profil, nomor HP, & foto profil Anda');
+      userPillEl.setAttribute('role', 'button');
+      userPillEl.setAttribute('tabindex', '0');
+      userPillEl.addEventListener('click', openSelfProfileModal);
+      userPillEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openSelfProfileModal();
+        }
+      });
+    }
     if (notifBadge) {
       const totalNotif = session.role === 'SUPER_ADMIN' ? (metrics.pendingLeaves + (metrics.pendingOtps || 0)) : metrics.pendingLeaves;
       notifBadge.textContent = totalNotif;
@@ -501,18 +555,292 @@
     }
   }
 
+  /* ---------------- SELF-PROFILE & AVATAR MODAL (ALL 3 ROLES) ---------------- */
+  function openSelfProfileModal() {
+    if (!window.AuraStore || !window.AuraStore.getOwnProfile) return;
+    const prof = window.AuraStore.getOwnProfile();
+    if (!prof) return;
+
+    const canEditPosition = prof.role === 'SUPER_ADMIN' || prof.role === 'HR';
+    let stagedAvatar = undefined; // undefined = tidak berubah, string = foto baru
+    let stagedRemoveAvatar = false;
+    let camStream = null;
+
+    function stopProfileCam() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+    }
+
+    const initSrc = resolveAssetUrl(prof.avatar);
+    const previewInner = initSrc
+      ? `<img src="${initSrc}" alt="Foto Profil" style="width:100%;height:100%;object-fit:cover;display:block;" />`
+      : initials(prof.name);
+
+    openModal({
+      title: 'Pengaturan Profil & Foto Akun Saya',
+      confirmText: 'Simpan Profil →',
+      bodyHtml: `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <!-- HEADER FOTO PROFIL -->
+          <div style="display:flex;align-items:center;gap:16px;padding:13px 15px;border-radius:14px;background:linear-gradient(135deg, rgba(79,70,229,0.07), rgba(14,165,233,0.07));border:1px solid rgba(79,70,229,0.18);flex-wrap:wrap;">
+            <div id="selfProfAvatarPreview" class="avatar" style="width:72px;height:72px;font-size:1.35rem;border:3px solid #FFFFFF;box-shadow:0 6px 18px rgba(79,70,229,0.22);">
+              ${previewInner}
+            </div>
+            <div style="flex:1;min-width:190px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                ${roleBadge(prof.role)}
+                <span class="mono" style="font-size:0.75rem;font-weight:700;color:var(--color-primary);">${prof.nip}</span>
+              </div>
+              <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px;">Unggah foto persegi atau ambil foto kamera untuk identitas profil Anda.</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <label class="btn btn--sm btn--primary" style="cursor:pointer;">
+                  📁 Pilih Foto
+                  <input type="file" id="selfProfFileInput" accept="image/*" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn--sm btn--glass" id="selfProfCamBtn">📸 Kamera</button>
+                <button type="button" class="btn btn--sm btn--glass" id="selfProfRemovePhotoBtn" style="color:var(--status-danger);${prof.avatar ? '' : 'display:none;'}">Hapus Foto</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AREA KAMERA LIVE OPSIONAL -->
+          <div id="selfProfCamBox" style="display:none;padding:10px;border-radius:12px;background:#0F172A;text-align:center;">
+            <video id="selfProfVideo" autoplay playsinline muted style="width:100%;max-height:210px;border-radius:10px;object-fit:cover;transform:scaleX(-1);"></video>
+            <div style="display:flex;justify-content:center;gap:8px;margin-top:8px;">
+              <button type="button" class="btn btn--sm btn--success" id="selfProfSnapBtn">📸 Ambil Foto Ini</button>
+              <button type="button" class="btn btn--sm btn--glass" style="background:rgba(255,255,255,0.15);color:#FFF;" id="selfProfCancelCamBtn">Tutup Kamera</button>
+            </div>
+          </div>
+
+          <!-- DATA PRIBADI & KONTAK YANG BISA DIEDIT -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+            <div class="form-group">
+              <label class="form-label" for="selfProfName">Nama Lengkap <span class="req">*</span></label>
+              <input type="text" id="selfProfName" class="form-control" value="${String(prof.name).replace(/"/g, '&quot;')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="selfProfPhone">Nomor HP / WhatsApp <span class="req">*</span></label>
+              <input type="tel" id="selfProfPhone" class="form-control mono" value="${String(prof.phone || '').replace(/"/g, '&quot;')}" placeholder="0812-xxxx-xxxx" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="selfProfEmail">Email Login / Kantor <span class="req">*</span></label>
+              <input type="email" id="selfProfEmail" class="form-control" value="${String(prof.email).replace(/"/g, '&quot;')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="selfProfGender">Jenis Kelamin</label>
+              <select id="selfProfGender" class="form-control">
+                <option value="Laki-laki" ${prof.gender === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+                <option value="Perempuan" ${prof.gender === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+              </select>
+            </div>
+          </div>
+
+          ${canEditPosition ? `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="selfProfPosition">Jabatan / Title (${prof.role === 'SUPER_ADMIN' ? 'Super Admin' : 'HR'})</label>
+                <input type="text" id="selfProfPosition" class="form-control" value="${String(prof.position || '').replace(/"/g, '&quot;')}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Departemen Terdaftar</label>
+                <input type="text" class="form-control" value="${String(prof.dept || '-').replace(/"/g, '&quot;')}" disabled />
+              </div>
+            </div>
+          ` : `
+            <div style="padding:10px 13px;border-radius:11px;background:#F8FAFC;border:1px solid var(--border-subtle);font-size:0.76rem;color:var(--text-secondary);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <span>Penempatan Resmi: <strong style="color:var(--text-primary);">${prof.position || 'Karyawan'} • ${prof.dept}</strong></span>
+              <span class="badge badge--info">Data Kepegawaian Dikelola HR</span>
+            </div>
+          `}
+
+          <!-- OPSIONAL GANTI KATA SANDI -->
+          <div class="form-group">
+            <label class="form-label" for="selfProfNewPwd">Ubah Kata Sandi Baru <span style="font-weight:400;color:var(--text-muted);">(Kosongkan jika tidak ingin mengubah sandi)</span></label>
+            <input type="password" id="selfProfNewPwd" class="form-control mono" placeholder="Minimal 4 karakter..." autocomplete="new-password" />
+          </div>
+
+          <div id="selfProfErrBox" style="display:none;padding:9px 12px;border-radius:9px;background:var(--status-danger-bg);color:#B91C1C;font-size:0.78rem;font-weight:600;"></div>
+        </div>
+      `,
+      onConfirm: (closeModal) => {
+        const name = document.getElementById('selfProfName').value.trim();
+        const phone = document.getElementById('selfProfPhone').value.trim();
+        const email = document.getElementById('selfProfEmail').value.trim();
+        const gender = document.getElementById('selfProfGender').value;
+        const posEl = document.getElementById('selfProfPosition');
+        const position = posEl ? posEl.value.trim() : prof.position;
+        const newPassword = document.getElementById('selfProfNewPwd').value.trim();
+        const errBox = document.getElementById('selfProfErrBox');
+
+        if (name.length < 3) {
+          errBox.textContent = 'Nama lengkap minimal 3 karakter.';
+          errBox.style.display = 'block';
+          return false;
+        }
+        if (phone.replace(/\D+/g, '').length < 9) {
+          errBox.textContent = 'Nomor HP / WhatsApp minimal 9 digit angka.';
+          errBox.style.display = 'block';
+          return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          errBox.textContent = 'Masukkan alamat email kantor/login yang valid.';
+          errBox.style.display = 'block';
+          return false;
+        }
+        if (newPassword && newPassword.length < 4) {
+          errBox.textContent = 'Kata sandi baru minimal 4 karakter.';
+          errBox.style.display = 'block';
+          return false;
+        }
+
+        const updatePayload = {
+          name,
+          phone,
+          email,
+          gender,
+          position,
+          newPassword,
+          removeAvatar: stagedRemoveAvatar
+        };
+        if (stagedAvatar !== undefined) {
+          updatePayload.avatar = stagedAvatar;
+        }
+
+        stopProfileCam();
+        window.AuraStore.updateOwnProfile(updatePayload).then(res => {
+          if (!res || !res.ok) {
+            errBox.textContent = (res && res.message) || 'Gagal memperbarui profil.';
+            errBox.style.display = 'block';
+            return;
+          }
+          closeModal();
+          initShell();
+          window.dispatchEvent(new CustomEvent('aurahr:profile-updated', { detail: res.profile }));
+          showToast('Profil & foto akun Anda berhasil diperbarui!', 'success');
+        });
+        return false;
+      }
+    });
+
+    const overlay = document.getElementById('auraModalOverlay');
+    if (overlay) {
+      overlay.querySelectorAll('[data-modal-close]').forEach(b => b.addEventListener('click', stopProfileCam));
+    }
+
+    const previewEl = document.getElementById('selfProfAvatarPreview');
+    const fileInput = document.getElementById('selfProfFileInput');
+    const removeBtn = document.getElementById('selfProfRemovePhotoBtn');
+    const camBtn = document.getElementById('selfProfCamBtn');
+    const camBox = document.getElementById('selfProfCamBox');
+    const videoEl = document.getElementById('selfProfVideo');
+    const snapBtn = document.getElementById('selfProfSnapBtn');
+    const cancelCamBtn = document.getElementById('selfProfCancelCamBtn');
+
+    function applyStagedPreview(dataUrl) {
+      stagedAvatar = dataUrl;
+      stagedRemoveAvatar = false;
+      if (previewEl) {
+        previewEl.innerHTML = `<img src="${dataUrl}" alt="Foto Profil Baru" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+      }
+      if (removeBtn) removeBtn.style.display = 'inline-flex';
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            stopProfileCam();
+            if (camBox) camBox.style.display = 'none';
+            applyStagedPreview(cropSquareAvatarDataUrl(img, 256));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+
+    if (removeBtn) {
+      removeBtn.addEventListener('click', () => {
+        stopProfileCam();
+        if (camBox) camBox.style.display = 'none';
+        stagedAvatar = undefined;
+        stagedRemoveAvatar = true;
+        const curName = document.getElementById('selfProfName')?.value || prof.name;
+        if (previewEl) previewEl.textContent = initials(curName);
+        removeBtn.style.display = 'none';
+      });
+    }
+
+    if (camBtn && camBox && videoEl) {
+      camBtn.addEventListener('click', () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Browser tidak mendukung akses kamera langsung, silakan gunakan tombol Pilih Foto.', 'warning');
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 480, height: 480 }, audio: false })
+          .then(stream => {
+            stopProfileCam();
+            camStream = stream;
+            videoEl.srcObject = stream;
+            camBox.style.display = 'block';
+          })
+          .catch(() => {
+            showToast('Izin kamera ditolak atau kamera sedang digunakan aplikasi lain.', 'warning');
+          });
+      });
+    }
+
+    if (snapBtn && videoEl) {
+      snapBtn.addEventListener('click', () => {
+        if (!videoEl.videoWidth) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const sw = videoEl.videoWidth;
+        const sh = videoEl.videoHeight;
+        const side = Math.min(sw, sh);
+        const sx = Math.max(0, (sw - side) / 2);
+        const sy = Math.max(0, (sh - side) / 2);
+        ctx.translate(256, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(videoEl, sx, sy, side, side, 0, 0, 256, 256);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        stopProfileCam();
+        if (camBox) camBox.style.display = 'none';
+        applyStagedPreview(dataUrl);
+      });
+    }
+
+    if (cancelCamBtn) {
+      cancelCamBtn.addEventListener('click', () => {
+        stopProfileCam();
+        if (camBox) camBox.style.display = 'none';
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', initShell);
 
   window.AuraApp = {
     getBasePath,
+    resolveAssetUrl,
     formatRupiah,
     formatCompactRupiah,
     formatDateIndo,
     initials,
+    avatarHtml,
     contractBadge,
     roleBadge,
     showToast,
     openModal,
+    openSelfProfileModal,
     initShell
   };
 })(window, document);

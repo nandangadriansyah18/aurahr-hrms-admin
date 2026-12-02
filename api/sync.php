@@ -68,6 +68,38 @@ function saveAttendancePhoto(?string $dataOrPath, string $attId, string $suffix)
     return $dataOrPath;
 }
 
+/**
+ * Simpan foto profil base64 menjadi file fisik .jpg di folder uploads/profil/
+ * atau hapus file lama jika foto dihapus.
+ */
+function saveProfilePhoto(?string $dataOrPath, string $nip, bool $remove = false): ?string {
+    $dir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'profil';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0777, true);
+    }
+    $safeNip = preg_replace('/[^A-Za-z0-9_-]/', '', $nip) ?: ('USER-' . time());
+    $filename = 'PROF_' . $safeNip . '.jpg';
+    $fullPath = $dir . DIRECTORY_SEPARATOR . $filename;
+
+    if ($remove) {
+        if (is_file($fullPath)) {
+            @unlink($fullPath);
+        }
+        return null;
+    }
+    if (!$dataOrPath) return null;
+    if (strpos($dataOrPath, 'data:image/') === 0) {
+        $parts = explode(',', $dataOrPath, 2);
+        if (count($parts) === 2) {
+            $bin = base64_decode($parts[1], true);
+            if ($bin !== false && @file_put_contents($fullPath, $bin) !== false) {
+                return 'uploads/profil/' . $filename . '?t=' . time();
+            }
+        }
+    }
+    return $dataOrPath;
+}
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 // Auto-migrate kolom tambahan presensi & tabel otp_requests (Super Admin WA OTP) jika belum ada
@@ -76,6 +108,10 @@ try {
     $pdo->exec("ALTER TABLE attendances ADD COLUMN IF NOT EXISTS catatan_kerja VARCHAR(255) DEFAULT NULL");
     $pdo->exec("ALTER TABLE attendances ADD COLUMN IF NOT EXISTS foto_bukti LONGTEXT DEFAULT NULL");
     $pdo->exec("ALTER TABLE attendances ADD COLUMN IF NOT EXISTS foto_keluar LONGTEXT DEFAULT NULL");
+    $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS foto_profil LONGTEXT DEFAULT NULL");
+    $pdo->exec("ALTER TABLE user_accounts ADD COLUMN IF NOT EXISTS nama_akun VARCHAR(120) DEFAULT NULL");
+    $pdo->exec("ALTER TABLE user_accounts ADD COLUMN IF NOT EXISTS no_telepon VARCHAR(30) DEFAULT NULL");
+    $pdo->exec("ALTER TABLE user_accounts ADD COLUMN IF NOT EXISTS foto_profil LONGTEXT DEFAULT NULL");
     $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS akun_tersinkron TINYINT(1) NOT NULL DEFAULT 0");
     $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS status_akun_sinkron TINYINT(1) NOT NULL DEFAULT 0");
 
@@ -171,7 +207,8 @@ if ($method === 'GET') {
             e.status_aktif AS active,
             e.tanggal_masuk AS joinDate,
             e.gaji_pokok AS baseSalary,
-            e.tunjangan AS allowance
+            e.tunjangan AS allowance,
+            e.foto_profil AS avatar
         FROM employees e
         LEFT JOIN departments d ON e.id_dept = d.id_dept
         LEFT JOIN positions p ON e.id_jabatan = p.id_jabatan
@@ -191,6 +228,7 @@ if ($method === 'GET') {
         $e['active'] = ((int)$e['active']) === 1;
         $e['baseSalary'] = (float)$e['baseSalary'];
         $e['allowance'] = (float)$e['allowance'];
+        $e['avatar'] = $e['avatar'] ?: null;
         $daysPresent = $attCountMap[$e['id']] ?? 0;
         $e['daysPresentMonth'] = $daysPresent;
         $e['attendanceRate'] = min(100, (int)round(($daysPresent / 22) * 100));
@@ -262,7 +300,7 @@ if ($method === 'GET') {
         SELECT
             u.id_user AS id,
             u.nip,
-            COALESCE(e.nama_lengkap, u.email_login) AS name,
+            COALESCE(e.nama_lengkap, u.nama_akun, u.email_login) AS name,
             u.email_login AS email,
             u.password_hash AS password,
             u.role_akses AS role,
@@ -270,7 +308,8 @@ if ($method === 'GET') {
             u.status_akun AS active,
             COALESCE(d.nama_dept, '-') AS dept,
             COALESCE(p.nama_jabatan, '') AS position,
-            COALESCE(e.no_telepon, '') AS phone
+            COALESCE(e.no_telepon, u.no_telepon, '') AS phone,
+            COALESCE(u.foto_profil, e.foto_profil) AS avatar
         FROM user_accounts u
         LEFT JOIN employees e ON u.id_karyawan = e.id_karyawan OR u.nip = e.nip
         LEFT JOIN departments d ON e.id_dept = d.id_dept
@@ -293,6 +332,7 @@ if ($method === 'GET') {
             'dept'      => $u['dept'],
             'position'  => $u['position'],
             'phone'     => $u['phone'],
+            'avatar'    => $u['avatar'] ?: null,
         ];
     }, $accRows);
 
@@ -633,6 +673,67 @@ if ($method === 'POST') {
                 $stmt = $pdo->prepare('DELETE FROM company_holidays WHERE id_libur = ?');
                 $stmt->execute([$p['id'] ?? '']);
                 jsonOut(['ok' => true]);
+            }
+
+            case 'updateOwnProfile': {
+                $userId = (string)($p['userId'] ?? '');
+                $nip = (string)($p['nip'] ?? '');
+                $name = trim((string)($p['name'] ?? ''));
+                $email = trim((string)($p['email'] ?? ''));
+                $phone = trim((string)($p['phone'] ?? ''));
+                $gender = in_array(($p['gender'] ?? ''), ['Laki-laki', 'Perempuan'], true) ? $p['gender'] : 'Laki-laki';
+                $position = trim((string)($p['position'] ?? ''));
+                $newPassword = trim((string)($p['newPassword'] ?? ''));
+                $removeAvatar = !empty($p['removeAvatar']);
+                $avatarChanged = array_key_exists('avatar', $p) || $removeAvatar;
+
+                if ($email !== '') {
+                    $dupStmt = $pdo->prepare('SELECT id_user FROM user_accounts WHERE LOWER(email_login) = LOWER(?) AND id_user != ? AND nip != ? LIMIT 1');
+                    $dupStmt->execute([$email, $userId, $nip]);
+                    if ($dupStmt->fetch()) {
+                        jsonOut(['ok' => false, 'error' => 'Email tersebut sudah digunakan oleh akun lain.'], 409);
+                    }
+                }
+
+                $savedAvatar = null;
+                if ($avatarChanged) {
+                    $savedAvatar = saveProfilePhoto($p['avatar'] ?? null, $nip ?: $userId, $removeAvatar);
+                }
+
+                // Update user_accounts
+                if ($avatarChanged) {
+                    $updAcc = $pdo->prepare('UPDATE user_accounts SET nama_akun = ?, email_login = ?, no_telepon = ?, foto_profil = ? WHERE id_user = ? OR nip = ?');
+                    $updAcc->execute([$name, $email, $phone, $savedAvatar, $userId, $nip]);
+                } else {
+                    $updAcc = $pdo->prepare('UPDATE user_accounts SET nama_akun = ?, email_login = ?, no_telepon = ? WHERE id_user = ? OR nip = ?');
+                    $updAcc->execute([$name, $email, $phone, $userId, $nip]);
+                }
+
+                if ($newPassword !== '') {
+                    $updPwd = $pdo->prepare('UPDATE user_accounts SET password_hash = ? WHERE id_user = ? OR nip = ?');
+                    $updPwd->execute([$newPassword, $userId, $nip]);
+                }
+
+                // Update employees jika terhubung dengan data kepegawaian
+                $empStmt = $pdo->prepare('SELECT id_karyawan, id_dept, tunjangan FROM employees WHERE nip = ? LIMIT 1');
+                $empStmt->execute([$nip]);
+                $empRow = $empStmt->fetch();
+                if ($empRow) {
+                    if ($position !== '') {
+                        $posId = resolvePositionId($pdo, $position, (string)$empRow['id_dept'], (float)$empRow['tunjangan']);
+                        $updPos = $pdo->prepare('UPDATE employees SET id_jabatan = ? WHERE id_karyawan = ?');
+                        $updPos->execute([$posId, $empRow['id_karyawan']]);
+                    }
+                    if ($avatarChanged) {
+                        $updEmp = $pdo->prepare('UPDATE employees SET nama_lengkap = ?, email = ?, no_telepon = ?, jenis_kelamin = ?, foto_profil = ? WHERE id_karyawan = ?');
+                        $updEmp->execute([$name, $email, $phone, $gender, $savedAvatar, $empRow['id_karyawan']]);
+                    } else {
+                        $updEmp = $pdo->prepare('UPDATE employees SET nama_lengkap = ?, email = ?, no_telepon = ?, jenis_kelamin = ? WHERE id_karyawan = ?');
+                        $updEmp->execute([$name, $email, $phone, $gender, $empRow['id_karyawan']]);
+                    }
+                }
+
+                jsonOut(['ok' => true, 'avatar' => $savedAvatar]);
             }
 
             default:
