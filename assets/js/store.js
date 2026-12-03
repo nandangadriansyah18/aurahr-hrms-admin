@@ -126,18 +126,18 @@
     leaveRequests: [
       {
         id: 'LV-101', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product',
-        type: 'Cuti Tahunan', startDate: '2026-12-03', endDate: '2026-12-05', days: 3,
-        reason: 'Acara pernikahan adik kandung di Bandung', status: 'Pending', createdDate: '2026-12-01'
+        type: 'Cuti Tahunan', startDate: '2026-12-07', endDate: '2026-12-09', days: 3,
+        reason: 'Acara pernikahan adik kandung di Bandung', status: 'Pending', createdDate: '2026-12-03'
       },
       {
         id: 'LV-102', nip: 'AUR-0115', employeeName: 'Nadia Kusuma Putri', dept: 'Engineering & Product',
-        type: 'Izin Sakit', startDate: '2026-12-01', endDate: '2026-12-02', days: 2,
-        reason: 'Kontrol kesehatan & surat rujukan dokter terlampir', status: 'Pending', createdDate: '2026-12-01'
+        type: 'Izin Sakit', startDate: '2026-12-04', endDate: '2026-12-05', days: 2,
+        reason: 'Kontrol kesehatan & surat rujukan dokter terlampir', status: 'Pending', createdDate: '2026-12-03'
       },
       {
         id: 'LV-103', nip: 'AUR-0142', employeeName: 'Rizky Pratama Wijaya', dept: 'Sales & Marketing',
         type: 'Cuti Tahunan', startDate: '2026-12-10', endDate: '2026-12-11', days: 2,
-        reason: 'Keperluan administrasi keluarga', status: 'Pending', createdDate: '2026-12-01'
+        reason: 'Keperluan administrasi keluarga', status: 'Pending', createdDate: '2026-12-03'
       },
       {
         id: 'LV-100', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product',
@@ -151,9 +151,9 @@
       }
     ],
     essAttendances: [
-      { id: 'ATT-01', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-11-30', checkIn: '07:55:10 WIB', checkOut: '17:06:22 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (32m)', note: 'Pengembangan antarmuka modul portal karyawan', photo: null, photoOut: null },
-      { id: 'ATT-09', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-11-27', checkIn: '07:56:00 WIB', checkOut: '17:08:00 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (34m)', note: 'Integrasi modul dashboard & API presensi', photo: null, photoOut: null },
-      { id: 'ATT-10', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-11-26', checkIn: '07:52:00 WIB', checkOut: '17:05:00 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (41m)', note: 'Optimasi komponen tabel Data Master', photo: null, photoOut: null }
+      { id: 'ATT-01', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-12-02', checkIn: '07:55:10 WIB', checkOut: '17:06:22 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (32m)', note: 'Pengembangan antarmuka modul portal karyawan', photo: null, photoOut: null },
+      { id: 'ATT-09', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-12-01', checkIn: '07:56:00 WIB', checkOut: '17:08:00 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (34m)', note: 'Integrasi modul dashboard & API presensi', photo: null, photoOut: null },
+      { id: 'ATT-10', nip: 'AUR-0108', employeeName: 'Budi Santoso, S.T.', dept: 'Engineering & Product', date: '2026-11-30', checkIn: '07:52:00 WIB', checkOut: '17:05:00 WIB', mode: 'WFO - Kantor Pusat Jakarta', status: 'Hadir Tepat Waktu', gps: '-6.2249, 106.8096 • SCBD Jakarta (41m)', note: 'Optimasi komponen tabel Data Master', photo: null, photoOut: null }
     ],
     accounts: [
       { id: 'ACC-01', nip: 'AUR-0001', name: 'Arya Pratama, S.Kom', email: 'arya.pratama@aurahr.id', password: 'password123', role: 'SUPER_ADMIN', lastLogin: 'Hari ini, 08:10 WIB', active: true },
@@ -746,9 +746,19 @@
 
     deleteDepartment(deptId) {
       const db = loadDB();
+      const target = db.departments.find(d => d.id === deptId);
+      if (!target) return { ok: false, message: 'Departemen tidak ditemukan.' };
+      const empCount = (db.employees || []).filter(e => e.dept === target.name).length;
+      if (empCount > 0) {
+        return {
+          ok: false,
+          message: `Departemen "${target.name}" masih menaungi ${empCount} pegawai terdaftar. Pindahkan atau hapus pegawai terlebih dahulu.`
+        };
+      }
       db.departments = db.departments.filter(d => d.id !== deptId);
       saveDB(db);
       pushToPhp('deleteDepartment', { id: deptId });
+      return { ok: true, dept: target };
     },
 
     /* ---------------- COMPANY HOLIDAYS & ANNOUNCEMENTS (SUPER ADMIN) ---------------- */
@@ -977,16 +987,35 @@
     updateDepartment(deptId, payload) {
       const db = loadDB();
       const d = db.departments.find(x => x.id === deptId);
-      if (d) {
-        if (payload.head !== undefined) d.head = String(payload.head).trim() || d.head;
-        if (payload.quota !== undefined) d.quota = Number(payload.quota) || d.quota;
-        if (payload.defaultPosition !== undefined) d.defaultPosition = String(payload.defaultPosition).trim() || 'Staff';
-        if (payload.defaultSalary !== undefined) d.defaultSalary = Number(payload.defaultSalary) || 10000000;
-        if (payload.defaultAllowance !== undefined) d.defaultAllowance = Number(payload.defaultAllowance) >= 0 ? Number(payload.defaultAllowance) : 0;
-        saveDB(db);
-        pushToPhp('updateDepartment', d);
+      if (!d) return { ok: false, message: 'Departemen tidak ditemukan.' };
+      if (payload.name !== undefined) {
+        const cleanName = String(payload.name).trim();
+        if (!cleanName) return { ok: false, message: 'Nama departemen wajib diisi.' };
+        if (db.departments.some(x => x.id !== deptId && x.name.toLowerCase() === cleanName.toLowerCase())) {
+          return { ok: false, message: `Nama departemen "${cleanName}" sudah digunakan.` };
+        }
+        const oldName = d.name;
+        if (oldName !== cleanName) {
+          d.name = cleanName;
+          (db.employees || []).forEach(e => {
+            if (e.dept === oldName) e.dept = cleanName;
+          });
+          (db.leaveRequests || []).forEach(l => {
+            if (l.dept === oldName) l.dept = cleanName;
+          });
+          (db.essAttendances || []).forEach(a => {
+            if (a.dept === oldName) a.dept = cleanName;
+          });
+        }
       }
-      return d;
+      if (payload.head !== undefined) d.head = String(payload.head).trim() || d.head;
+      if (payload.quota !== undefined) d.quota = Number(payload.quota) || d.quota;
+      if (payload.defaultPosition !== undefined) d.defaultPosition = String(payload.defaultPosition).trim() || 'Staff';
+      if (payload.defaultSalary !== undefined) d.defaultSalary = Number(payload.defaultSalary) || 10000000;
+      if (payload.defaultAllowance !== undefined) d.defaultAllowance = Number(payload.defaultAllowance) >= 0 ? Number(payload.defaultAllowance) : 0;
+      saveDB(db);
+      pushToPhp('updateDepartment', d);
+      return { ok: true, dept: d };
     },
 
     updateDepartmentQuota(deptId, newQuota) {

@@ -677,10 +677,19 @@ if ($method === 'POST') {
             case 'updateDepartmentQuota':
             case 'updateDepartment': {
                 $deptId = (string)($p['id'] ?? '');
-                if (isset($p['defaultSalary']) || isset($p['head'])) {
+                if (isset($p['defaultSalary']) || isset($p['head']) || isset($p['name'])) {
+                    $newName = trim((string)($p['name'] ?? ''));
+                    if ($newName !== '') {
+                        $dupDept = $pdo->prepare('SELECT id_dept FROM departments WHERE LOWER(nama_dept) = LOWER(?) AND id_dept != ? LIMIT 1');
+                        $dupDept->execute([$newName, $deptId]);
+                        if ($dupDept->fetch()) {
+                            jsonOut(['ok' => false, 'error' => 'Nama departemen tersebut sudah dipakai divisi lain.'], 409);
+                        }
+                    }
                     $stmt = $pdo->prepare('
                         UPDATE departments
-                        SET kepala_divisi = COALESCE(NULLIF(?, \'\'), kepala_divisi),
+                        SET nama_dept = COALESCE(NULLIF(?, \'\'), nama_dept),
+                            kepala_divisi = COALESCE(NULLIF(?, \'\'), kepala_divisi),
                             kuota_formasi = ?,
                             jabatan_standar = COALESCE(NULLIF(?, \'\'), jabatan_standar),
                             gaji_standar = ?,
@@ -688,6 +697,7 @@ if ($method === 'POST') {
                         WHERE id_dept = ?
                     ');
                     $stmt->execute([
+                        $newName,
                         trim((string)($p['head'] ?? '')),
                         (int)($p['quota'] ?? 10),
                         trim((string)($p['defaultPosition'] ?? '')),
@@ -704,7 +714,12 @@ if ($method === 'POST') {
 
             case 'deleteDepartment': {
                 $deptId = (string)($p['id'] ?? '');
-                $pdo->prepare('DELETE FROM positions WHERE id_dept = ? AND id_jabatan NOT IN (SELECT DISTINCT id_jabatan FROM employees)')->execute([$deptId]);
+                $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM employees WHERE id_dept = ?');
+                $cntStmt->execute([$deptId]);
+                if ((int)$cntStmt->fetchColumn() > 0) {
+                    jsonOut(['ok' => false, 'error' => 'Departemen masih memiliki pegawai terdaftar. Pindahkan atau hapus pegawai terlebih dahulu.'], 409);
+                }
+                $pdo->prepare('DELETE FROM positions WHERE id_dept = ?')->execute([$deptId]);
                 $stmt = $pdo->prepare('DELETE FROM departments WHERE id_dept = ?');
                 $stmt->execute([$deptId]);
                 jsonOut(['ok' => true]);

@@ -37,7 +37,7 @@ Proyek **Pemrograman Web 2** — Aplikasi *Human Resource Management System* (**
 ### 4. Super Admin Governance (`manajemen-role.html` & `dashboard.html`)
 - **Pusat Persetujuan & Riwayat OTP WhatsApp:** Pemantauan permintaan reset kata sandi *real-time* dengan filter *dropdown* (`🔔 Terbaru` & `✅ Sudah Selesai`), tombol **Kirim ke WA** satu klik, dan **Kasih / Salin OTP**.
 - **Manajemen Akun & Role (RBAC):** Daftar lengkap seluruh personel perusahaan beserta jabatan/divisi, filter *dropdown* per **Role** & **Status (`Aktif` / `Nonaktif`)** yang tersinkron dua arah dengan Data Master Karyawan, ubah *role* akses langsung, dan hapus akun.
-- **Master Departemen & Kalender Hari Libur:** Tambah/hapus divisi, atur batas kuota formasi pegawai per departemen, serta terbitkan pengumuman/hari libur resmi perusahaan ke seluruh portal.
+- **Master Departemen & Kalender Hari Libur:** Tambah, edit (nama divisi, kepala divisi, kuota formasi, jabatan dasar, serta standar gaji & tunjangan), dan hapus aman divisi yang kosong, serta terbitkan pengumuman/hari libur resmi perusahaan ke seluruh portal.
 
 ---
 
