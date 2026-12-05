@@ -925,14 +925,14 @@
       if (digits.startsWith('0')) digits = '62' + digits.slice(1);
       else if (digits.startsWith('8')) digits = '62' + digits;
       const msg = [
-        '*[AuraHR Security — Kode OTP Reset Sandi]*',
+        '*[AuraHR — Kode OTP Reset Sandi]*',
         '',
         `Halo *${userName}* (${nip}),`,
-        'Permintaan reset kata sandi akun AuraHR Anda telah disetujui oleh Super Admin.',
+        'Permintaan reset kata sandi akun AuraHR Anda telah disetujui.',
         '',
-        `🔑 Kode OTP Anda: *${otpCode}*`,
+        `Kode OTP Anda: *${otpCode}*`,
         '',
-        'Silakan masukkan 6 digit kode OTP di atas pada halaman Login AuraHR untuk membuat kata sandi baru. Jangan berikan kode ini kepada pihak lain.'
+        'Masukkan 6 digit kode OTP tersebut pada halaman Login AuraHR untuk membuat kata sandi baru. Jangan bagikan kode ini kepada siapa pun.'
       ].join('\n');
       return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
     },

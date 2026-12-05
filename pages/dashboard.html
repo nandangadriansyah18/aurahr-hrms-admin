@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard SDM — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261203a" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261205a" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body data-base=".." data-page="dashboard">
@@ -79,9 +79,9 @@
         <!-- HERO GREETING -->
         <section class="page-header">
           <div>
-            <p class="page-header__eyebrow">01 / WORKFORCE INTELLIGENCE OVERVIEW</p>
+            <p class="page-header__eyebrow">01 / RINGKASAN SDM</p>
             <h1 class="page-header__title" id="welcomeHeading">Selamat Datang Kembali!</h1>
-            <p class="page-header__subtitle">Berikut adalah rangkuman performa operasional, komposisi departemen, dan persetujuan cuti SDM hari ini.</p>
+            <p class="page-header__subtitle">Ringkasan data karyawan, kehadiran harian, dan pengajuan cuti.</p>
           </div>
           <div class="page-header__actions">
             <a href="./laporan.html" class="btn btn--glass">
@@ -151,14 +151,14 @@
           </article>
         </section>
 
-        <!-- KALENDER HARI LIBUR & PENGUMUMAN PERUSAHAAN (DIKELOLA SUPER ADMIN) -->
+        <!-- KALENDER HARI LIBUR & PENGUMUMAN PERUSAHAAN -->
         <section class="glass-card" id="companyHolidaySection" style="border-color:rgba(79,70,229,0.2);">
           <div class="section-head" style="align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
-              <h2 class="section-head__title">📅 Jadwal Hari Libur &amp; Pengumuman Resmi Perusahaan</h2>
-              <p class="section-head__sub" id="holidaySectionSub">Informasi libur nasional, cuti bersama, dan pengumuman operasional untuk seluruh karyawan.</p>
+              <h2 class="section-head__title">Jadwal Libur &amp; Pengumuman</h2>
+              <p class="section-head__sub" id="holidaySectionSub">Libur nasional, cuti bersama, dan pengumuman kantor.</p>
             </div>
-            <button type="button" class="btn btn--sm btn--primary" id="addHolidayBtn" style="display:none;">+ Tetapkan Hari Libur / Pengumuman</button>
+            <button type="button" class="btn btn--sm btn--primary" id="addHolidayBtn" style="display:none;">+ Tambah Jadwal</button>
           </div>
           <div id="holidayCardsContainer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;"></div>
         </section>
@@ -168,8 +168,8 @@
           <article class="glass-card">
             <div class="section-head">
               <div>
-                <h2 class="section-head__title" id="attChartTitle">Tren Tingkat Kehadiran Real-Time</h2>
-                <p class="section-head__sub" id="attChartSub">Dihitung langsung dari log Check-In karyawan aktif vs target SLA SDM (90%)</p>
+                <h2 class="section-head__title" id="attChartTitle">Tren Kehadiran Karyawan</h2>
+                <p class="section-head__sub" id="attChartSub">Persentase kehadiran harian dibanding target 90%</p>
               </div>
               <div style="display:flex;gap:6px;">
                 <button type="button" class="btn btn--sm btn--primary" data-chart-range="daily7">7 Hari Terakhir</button>
@@ -199,12 +199,12 @@
         <section class="glass-card" id="hrLeaveSection">
           <div class="section-head" style="align-items:flex-start;flex-wrap:wrap;gap:12px;">
             <div>
-              <h2 class="section-head__title">Pengajuan Cuti &amp; Izin Karyawan</h2>
-              <p class="section-head__sub" id="leaveSectionSub">Menampilkan pengajuan cuti &amp; izin untuk Hari Ini.</p>
+              <h2 class="section-head__title">Pengajuan Cuti &amp; Izin</h2>
+              <p class="section-head__sub" id="leaveSectionSub">Daftar pengajuan cuti dan izin karyawan.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <select id="leavePeriodSelect" class="form-control" style="width:auto;padding:6px 11px;font-size:0.78rem;font-weight:600;">
-                <option value="today" selected>📅 Hari Ini</option>
+                <option value="today" selected>Hari Ini</option>
                 <option value="yesterday">Kemarin</option>
                 <option value="week">7 Hari Terakhir</option>
                 <option value="month">30 Hari Terakhir</option>
@@ -242,12 +242,12 @@
         <section class="glass-card" id="hrAttendanceSection">
           <div class="section-head" style="align-items:flex-start;flex-wrap:wrap;gap:12px;">
             <div>
-              <h2 class="section-head__title">Log Presensi Masuk &amp; Keluar Karyawan</h2>
-              <p class="section-head__sub" id="attSectionSub">Menampilkan catatan Check-In dan Check-Out untuk Hari Ini.</p>
+              <h2 class="section-head__title">Log Presensi Karyawan</h2>
+              <p class="section-head__sub" id="attSectionSub">Catatan jam masuk dan pulang hari ini.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <select id="attPeriodSelect" class="form-control" style="width:auto;padding:6px 11px;font-size:0.78rem;font-weight:600;">
-                <option value="today" selected>📅 Hari Ini</option>
+                <option value="today" selected>Hari Ini</option>
                 <option value="yesterday">Kemarin</option>
                 <option value="week">7 Hari Terakhir</option>
                 <option value="month">30 Hari Terakhir</option>
@@ -283,8 +283,8 @@
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261203a"></script>
-  <script src="../assets/js/app.js?v=20261203a"></script>
+  <script src="../assets/js/store.js?v=20261205a"></script>
+  <script src="../assets/js/app.js?v=20261205a"></script>
   <script>
     (function () {
       function toLocalIso(d = new Date()) {
@@ -707,14 +707,14 @@
               <td>
                 <div style="font-weight:600;">${a.mode || 'WFO - Kantor Pusat'}</div>
                 <div class="mono" style="font-size:0.71rem;color:var(--text-secondary);">${a.gps || '-6.2249, 106.8096 • SCBD Jakarta'}</div>
-                ${a.note ? `<div style="font-size:0.73rem;color:var(--color-primary);margin-top:2px;">📝 "${a.note}"</div>` : ''}
+                ${a.note ? `<div style="font-size:0.73rem;color:var(--color-primary);margin-top:2px;">Catatan: "${a.note}"</div>` : ''}
               </td>
               <td class="mono" style="font-weight:700;color:var(--status-success);">${a.checkIn}</td>
               <td class="mono" style="font-weight:700;">${a.checkOut || '<span style="color:var(--text-muted);">Belum pulang</span>'}</td>
               <td>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span class="badge ${a.checkOut ? 'badge--active' : (a.status === 'Terlambat' ? 'badge--warning' : 'badge--info')}">${a.checkOut ? 'Selesai' : (a.status || 'Sedang Bekerja')}</span>
-                  ${(a.photo || a.photoOut) ? `<button type="button" class="btn btn--sm btn--glass" style="padding:3px 8px;font-size:0.7rem;" data-hr-photo="${a.id}">📷 Foto</button>` : ''}
+                  ${(a.photo || a.photoOut) ? `<button type="button" class="btn btn--sm btn--glass" style="padding:3px 8px;font-size:0.7rem;" data-hr-photo="${a.id}">${AuraApp.ICONS.camera} Foto</button>` : ''}
                 </div>
               </td>
             </tr>
@@ -759,8 +759,8 @@
         if (addBtn) addBtn.style.display = isSuperAdmin ? 'inline-flex' : 'none';
         if (subEl) {
           subEl.textContent = isSuperAdmin
-            ? 'Anda login sebagai Super Admin — tetapkan jadwal libur nasional, cuti bersama, atau pengumuman yang otomatis tampil di HR & Portal Karyawan.'
-            : 'Daftar resmi libur nasional, cuti bersama, dan pengumuman yang ditetapkan oleh Super Admin.';
+            ? 'Tetapkan jadwal libur nasional, cuti bersama, atau pengumuman untuk semua karyawan.'
+            : 'Jadwal resmi libur nasional, cuti bersama, dan pengumuman kantor.';
         }
 
         const list = AuraStore.getHolidays();
@@ -785,11 +785,11 @@
             <div style="padding:14px 16px;border-radius:14px;background:${isToday ? 'rgba(16,185,129,0.08)' : 'rgba(255,255,255,0.78)'};border:1px solid ${isToday ? 'rgba(16,185,129,0.35)' : 'var(--border-subtle)'};display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                  <span class="badge ${badgeCls}">${isToday ? '🎉 Berlangsung Hari Ini • ' : ''}${h.category}</span>
-                  ${isSuperAdmin ? `<button type="button" class="btn btn--icon btn--icon-danger" style="width:26px;height:26px;flex-shrink:0;" title="Hapus Jadwal Libur" data-del-holiday="${h.id}">✕</button>` : ''}
+                  <span class="badge ${badgeCls}">${isToday ? 'Hari Ini • ' : ''}${h.category}</span>
+                  ${isSuperAdmin ? `<button type="button" class="btn btn--icon btn--icon-danger" style="width:26px;height:26px;flex-shrink:0;" title="Hapus Jadwal Libur" data-del-holiday="${h.id}">${AuraApp.ICONS.close}</button>` : ''}
                 </div>
                 <div style="font-weight:800;font-size:0.9rem;color:var(--text-primary);margin-top:8px;">${h.title}</div>
-                <div class="mono" style="font-size:0.76rem;font-weight:700;color:var(--color-primary);margin-top:3px;">🗓 Pada ${dateText}</div>
+                <div class="mono" style="font-size:0.76rem;font-weight:700;color:var(--color-primary);margin-top:3px;">${dateText}</div>
                 ${h.description ? `<p style="font-size:0.77rem;color:var(--text-secondary);margin-top:6px;line-height:1.45;">${h.description}</p>` : ''}
               </div>
             </div>

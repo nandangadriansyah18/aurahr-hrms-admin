@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Manajemen Role (RBAC) &amp; Departemen — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261203a" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261205a" />
 </head>
 <body data-base=".." data-page="rbac">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -73,13 +73,13 @@
 
         <section class="page-header">
           <div>
-            <p class="page-header__eyebrow" style="color:var(--color-violet);">05 / MODUL TATA KELOLA SUPER ADMIN (RBAC)</p>
-            <h1 class="page-header__title">Manajemen Hak Akses &amp; Master Departemen</h1>
-            <p class="page-header__subtitle">Atur pembagian peran akses pengguna (<strong>Super Admin</strong>, <strong>HR Management</strong>, <strong>Karyawan ESS</strong>) serta alokasi kuota formasi divisi.</p>
+            <p class="page-header__eyebrow" style="color:var(--color-violet);">05 / PENGATURAN SISTEM &amp; ROLE</p>
+            <h1 class="page-header__title">Manajemen Role &amp; Departemen</h1>
+            <p class="page-header__subtitle">Kelola hak akses pengguna, permintaan reset sandi, dan master departemen.</p>
           </div>
           <div class="page-header__actions">
             <button type="button" class="btn btn--glass" id="addDeptModalBtn">+ Tambah Departemen</button>
-            <button type="button" class="btn btn--primary" id="addAccountModalBtn">+ Tambah Akun Akses</button>
+            <button type="button" class="btn btn--primary" id="addAccountModalBtn">+ Tambah Akun</button>
           </div>
         </section>
 
@@ -87,8 +87,8 @@
         <section class="glass-card glass-card--elevated" id="otpRequestsSection" style="border-color:rgba(79,70,229,0.24);">
           <div class="section-head" style="align-items:flex-start;flex-wrap:wrap;gap:12px;">
             <div>
-              <h2 class="section-head__title">🔐 Permintaan &amp; Riwayat Kode OTP Reset Kata Sandi (WhatsApp)</h2>
-              <p class="section-head__sub" id="otpSectionSub">Permintaan terbaru muncul paling atas agar Super Admin dapat langsung memberikan kode OTP atau mengirimkannya ke WhatsApp.</p>
+              <h2 class="section-head__title">Permintaan Reset Kata Sandi (OTP WhatsApp)</h2>
+              <p class="section-head__sub" id="otpSectionSub">Permintaan terbaru tampil paling atas untuk segera dikirim ke WhatsApp pengguna.</p>
             </div>
             <span class="badge badge--info" id="otpPendingCounterBadge">0 Permintaan Baru</span>
           </div>
@@ -100,8 +100,8 @@
             </div>
 
             <select id="otpFilterSelect" class="form-control" style="width:auto;min-width:195px;font-size:0.8rem;font-weight:600;" aria-label="Pilih Status Riwayat OTP">
-              <option value="Active">🔔 Terbaru (0)</option>
-              <option value="History">✅ Sudah Selesai (0)</option>
+              <option value="Active">Terbaru (0)</option>
+              <option value="History">Sudah Selesai (0)</option>
             </select>
           </div>
 
@@ -130,7 +130,7 @@
               <span class="badge badge--role-admin">Akses Penuh Sistem</span>
             </div>
             <div class="stat-card__value" id="countAdminRole">0 Akun</div>
-            <div class="stat-card__meta" style="color:var(--text-secondary);">Klik untuk tampilkan akun Super Admin</div>
+            <div class="stat-card__meta" style="color:var(--text-secondary);">Kelola sistem, role, dan organisasi</div>
           </article>
 
           <article class="glass-card stat-card glass-card--interactive" data-role-card="HR" style="cursor:pointer;" title="Klik untuk filter akun HR Management">
@@ -139,7 +139,7 @@
               <span class="badge badge--role-hr">Operasional SDM</span>
             </div>
             <div class="stat-card__value" id="countHrRole">0 Akun</div>
-            <div class="stat-card__meta" style="color:var(--text-secondary);">Klik untuk tampilkan akun HR Management</div>
+            <div class="stat-card__meta" style="color:var(--text-secondary);">Kelola pegawai, cuti, dan laporan gaji</div>
           </article>
 
           <article class="glass-card stat-card glass-card--interactive" data-role-card="KARYAWAN" style="cursor:pointer;" title="Klik untuk filter akun Portal Karyawan (ESS)">
@@ -148,7 +148,7 @@
               <span class="badge badge--role-ess">Self-Service</span>
             </div>
             <div class="stat-card__value" id="countEssRole">0 Akun</div>
-            <div class="stat-card__meta" style="color:var(--text-secondary);">Klik untuk tampilkan seluruh akun Karyawan</div>
+            <div class="stat-card__meta" style="color:var(--text-secondary);">Presensi harian, cuti, dan slip gaji</div>
           </article>
         </section>
 
@@ -219,8 +219,8 @@
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261203a"></script>
-  <script src="../assets/js/app.js?v=20261203a"></script>
+  <script src="../assets/js/store.js?v=20261205a"></script>
+  <script src="../assets/js/app.js?v=20261205a"></script>
   <script>
     (function () {
       let currentRoleFilter = 'ALL';
@@ -262,14 +262,14 @@
 
         const badgeEl = document.getElementById('otpPendingCounterBadge');
         if (badgeEl) {
-          badgeEl.textContent = pendingCount > 0 ? `🔔 ${pendingCount} Permintaan Baru` : `Tidak Ada Permintaan Baru`;
+          badgeEl.textContent = pendingCount > 0 ? `${pendingCount} Permintaan Baru` : 'Tidak Ada Antrean Baru';
           badgeEl.className = pendingCount > 0 ? 'badge badge--warning' : 'badge badge--active';
         }
 
         const otpFilterEl = document.getElementById('otpFilterSelect');
         if (otpFilterEl) {
-          otpFilterEl.options[0].text = `🔔 Terbaru (${activeCount})`;
-          otpFilterEl.options[1].text = `✅ Sudah Selesai (${historyCount})`;
+          otpFilterEl.options[0].text = `Terbaru (${activeCount})`;
+          otpFilterEl.options[1].text = `Sudah Selesai (${historyCount})`;
           otpFilterEl.value = currentOtpFilter;
         }
 
@@ -304,29 +304,29 @@
           const isTopNewest = idx === 0 && (req.status === 'Pending' || req.status === 'Sent');
           const isPending = req.status === 'Pending';
 
-          let statusBadge = '<span class="badge badge--warning">⏳ Menunggu Dikirim</span>';
-          if (req.status === 'Sent') statusBadge = '<span class="badge badge--info">📲 Sudah Diberikan / WA</span>';
-          if (req.status === 'Completed') statusBadge = '<span class="badge badge--active">✅ Sandi Diperbarui</span>';
-          if (req.status === 'Rejected') statusBadge = '<span class="badge badge--danger">Ditolak / Kedaluwarsa</span>';
+          let statusBadge = '<span class="badge badge--warning">Menunggu Dikirim</span>';
+          if (req.status === 'Sent') statusBadge = '<span class="badge badge--info">Sudah Dikirim WA</span>';
+          if (req.status === 'Completed') statusBadge = '<span class="badge badge--active">Sandi Diperbarui</span>';
+          if (req.status === 'Rejected') statusBadge = '<span class="badge badge--danger">Ditolak</span>';
 
           let actions = `
             <div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;">
-              <span style="font-size:0.75rem;color:var(--text-muted);">Riwayat Selesai</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">Selesai</span>
             </div>
           `;
           if (req.status === 'Pending') {
             actions = `
               <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn--sm btn--success" data-send-wa-otp="${req.id}" title="Setujui & langsung buka pesan WhatsApp">📲 Kirim ke WA</button>
-                <button type="button" class="btn btn--sm btn--primary" data-give-copy-otp="${req.id}" title="Setujui & salin kode OTP untuk diberikan langsung ke pengguna">📋 Kasih / Salin OTP</button>
+                <button type="button" class="btn btn--sm btn--success" data-send-wa-otp="${req.id}" title="Setujui & buka pesan WhatsApp">${AuraApp.ICONS.send} Kirim WA</button>
+                <button type="button" class="btn btn--sm btn--primary" data-give-copy-otp="${req.id}" title="Setujui & salin kode OTP">${AuraApp.ICONS.copy} Salin OTP</button>
                 <button type="button" class="btn btn--sm btn--glass" style="color:var(--status-danger);" data-reject-otp="${req.id}">Tolak</button>
               </div>
             `;
           } else if (req.status === 'Sent') {
             actions = `
               <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn--sm btn--glass" data-send-wa-otp="${req.id}">📲 Kirim Ulang WA</button>
-                <button type="button" class="btn btn--sm btn--glass" data-copy-only-otp="${req.code}">📋 Salin Kode</button>
+                <button type="button" class="btn btn--sm btn--glass" data-send-wa-otp="${req.id}">${AuraApp.ICONS.send} Kirim Ulang WA</button>
+                <button type="button" class="btn btn--sm btn--glass" data-copy-only-otp="${req.code}">${AuraApp.ICONS.copy} Salin Kode</button>
               </div>
             `;
           }
@@ -780,7 +780,7 @@
 
               <div style="padding:12px 14px;border-radius:12px;background:linear-gradient(135deg, rgba(79,70,229,0.06), rgba(14,165,233,0.06));border:1px solid rgba(79,70,229,0.18);display:flex;flex-direction:column;gap:10px;">
                 <div style="font-size:0.76rem;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.05em;">
-                  💰 Standar Kompensasi &amp; Tunjangan Divisi
+                  Standar Gaji &amp; Tunjangan Divisi
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                   <div class="form-group" style="margin:0;">

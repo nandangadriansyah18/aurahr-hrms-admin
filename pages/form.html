@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Form Tambah / Edit Karyawan — AuraHR Enterprise</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261203a" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261205a" />
 </head>
 <body data-base=".." data-page="form">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -77,9 +77,9 @@
       <main class="content-area">
         <section class="page-header">
           <div>
-            <p class="page-header__eyebrow">03 / DIREKTORI PEGAWAI • FORMULIR INTERAKTIF</p>
+            <p class="page-header__eyebrow">03 / DATA PEGAWAI</p>
             <h1 class="page-header__title" id="formMainTitle">Tambah Data Karyawan Baru</h1>
-            <p class="page-header__subtitle">Lengkapi profil identitas, penempatan organisasi, dan paket remunerasi dengan validasi JavaScript real-time.</p>
+            <p class="page-header__subtitle">Lengkapi data identitas, divisi penempatan, dan rincian gaji karyawan.</p>
           </div>
           <div class="page-header__actions">
             <span class="badge badge--info" id="formModeBadge">Mode: Registrasi Baru</span>
@@ -102,7 +102,8 @@
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <label class="btn btn--sm btn--glass" style="cursor:pointer;">
-                  📁 Unggah Foto Profil
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Unggah Foto Profil
                   <input type="file" id="empAvatarInput" accept="image/*" style="display:none;" />
                 </label>
                 <button type="button" class="btn btn--sm btn--glass" id="empRemoveAvatarBtn" style="display:none;color:var(--status-danger);">Hapus Foto</button>
@@ -277,8 +278,8 @@
     </div>
   </div>
 
-  <script src="../assets/js/store.js?v=20261203a"></script>
-  <script src="../assets/js/app.js?v=20261203a"></script>
+  <script src="../assets/js/store.js?v=20261205a"></script>
+  <script src="../assets/js/app.js?v=20261205a"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);

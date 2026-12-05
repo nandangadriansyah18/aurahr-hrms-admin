@@ -113,6 +113,18 @@
     }, 3200);
   }
 
+  const ICONS = {
+    close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    camera: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    upload: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    user: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    lock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    send: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+    copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    calendar: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    slip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+  };
+
   /* ---------------- REUSABLE MODAL DIALOG ---------------- */
   function openModal({ title, bodyHtml, confirmText = 'Konfirmasi', cancelText = 'Batal', confirmClass = 'btn--primary', onConfirm, hideFooter = false }) {
     let overlay = document.getElementById('auraModalOverlay');
@@ -127,7 +139,7 @@
       <div class="modal-card" role="dialog" aria-modal="true">
         <div class="modal-card__head">
           <h3 class="modal-card__title">${title}</h3>
-          <button type="button" class="btn btn--icon" data-modal-close aria-label="Tutup">✕</button>
+          <button type="button" class="btn btn--icon" data-modal-close aria-label="Tutup">${ICONS.close}</button>
         </div>
         <div class="modal-card__body">${bodyHtml}</div>
         ${hideFooter ? '' : `
@@ -301,7 +313,7 @@
     if (nameEl) nameEl.textContent = prof.name || session.name;
     if (roleEl) {
       const rLabel = session.role === 'SUPER_ADMIN' ? 'Super Admin' : (session.role === 'HR' ? 'HR Management' : 'Karyawan');
-      roleEl.textContent = `${rLabel} • Edit Profil ✎`;
+      roleEl.textContent = rLabel;
     }
     if (avatarEl) {
       const avSrc = resolveAssetUrl(prof.avatar || session.avatar);
@@ -368,16 +380,16 @@
             htmlParts.push(`
               <div style="margin-bottom:14px;">
                 <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#DC2626;margin-bottom:8px;">
-                  🔐 Permintaan Kode OTP Reset Sandi (${pendingOtps.length})
+                  Permintaan OTP Reset Sandi (${pendingOtps.length})
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;">
                   ${pendingOtps.map(o => `
                     <div style="padding:12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                       <div>
                         <div style="font-weight:700;">${o.name} <span class="mono" style="font-size:0.74rem;color:var(--text-secondary);">(${o.nip})</span></div>
-                        <div style="font-size:0.76rem;color:var(--text-secondary);">WA Tujuan: <strong class="mono">${o.phone}</strong> • OTP: <strong class="mono" style="color:var(--color-primary);">${o.code}</strong></div>
+                        <div style="font-size:0.76rem;color:var(--text-secondary);">WA: <strong class="mono">${o.phone}</strong> • Kode: <strong class="mono" style="color:var(--color-primary);">${o.code}</strong></div>
                       </div>
-                      <button type="button" class="btn btn--sm btn--success" data-quick-wa-otp="${o.id}">📲 Kirim via WA</button>
+                      <button type="button" class="btn btn--sm btn--success" data-quick-wa-otp="${o.id}">${ICONS.send} Kirim WA</button>
                     </div>
                   `).join('')}
                 </div>
@@ -389,7 +401,7 @@
             htmlParts.push(`
               <div>
                 <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-secondary);margin-bottom:8px;">
-                  📅 Pengajuan Cuti Menunggu Persetujuan (${pendingLeaves.length})
+                  Pengajuan Cuti Menunggu Persetujuan (${pendingLeaves.length})
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;">
                   ${pendingLeaves.map(p => `
@@ -407,14 +419,14 @@
           }
 
           const listHtml = htmlParts.length === 0
-            ? '<p style="color:var(--text-secondary);">Tidak ada notifikasi permintaan OTP maupun pengajuan cuti baru saat ini.</p>'
+            ? '<p style="color:var(--text-secondary);">Belum ada notifikasi baru.</p>'
             : htmlParts.join('');
 
           const goOtpPage = curSession.role === 'SUPER_ADMIN' && pendingOtps.length > 0;
           openModal({
-            title: `Pusat Notifikasi (${pendingOtps.length + pendingLeaves.length})`,
+            title: `Notifikasi (${pendingOtps.length + pendingLeaves.length})`,
             bodyHtml: listHtml,
-            confirmText: goOtpPage ? 'Buka Panel OTP Super Admin' : 'Kelola di Dashboard',
+            confirmText: goOtpPage ? 'Buka Manajemen OTP' : 'Buka Dashboard',
             onConfirm: () => {
               window.location.href = goOtpPage ? `${pagePrefix}/manajemen-role.html` : `${pagePrefix}/dashboard.html`;
             }
@@ -584,14 +596,13 @@
       : initials(prof.name);
 
     openModal({
-      title: 'Pengaturan Akun & Profil Saya',
-      confirmText: 'Simpan Profil →',
+      title: 'Profil & Akun Saya',
+      confirmText: 'Simpan Profil',
       bodyHtml: `
         <div>
-          <!-- SEGMENTED TABS: PISAHKAN DATA PROFIL & KEAMANAN SANDI AGAR RAPI -->
           <div class="profile-tabs" role="tablist">
-            <button type="button" class="profile-tabs__btn is-active" data-prof-tab="profile">👤 Data Profil &amp; Foto</button>
-            <button type="button" class="profile-tabs__btn" data-prof-tab="security">🔐 Ubah Kata Sandi</button>
+            <button type="button" class="profile-tabs__btn is-active" data-prof-tab="profile" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${ICONS.user} Data Profil &amp; Foto</button>
+            <button type="button" class="profile-tabs__btn" data-prof-tab="security" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${ICONS.lock} Ubah Kata Sandi</button>
           </div>
 
           <!-- PANEL TAB 1: DATA PROFIL & FOTO -->
@@ -605,13 +616,13 @@
                   ${roleBadge(prof.role)}
                   <span class="mono" style="font-size:0.75rem;font-weight:700;color:var(--color-primary);">${prof.nip}</span>
                 </div>
-                <p style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:8px;">Unggah foto persegi atau potret dari kamera untuk avatar akun Anda.</p>
+                <p style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:8px;">Unggah gambar atau ambil foto kamera untuk foto profil.</p>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <label class="btn btn--sm btn--primary" style="cursor:pointer;">
-                    📁 Pilih Foto
+                    ${ICONS.upload} Pilih Foto
                     <input type="file" id="selfProfFileInput" accept="image/*" style="display:none;" />
                   </label>
-                  <button type="button" class="btn btn--sm btn--glass" id="selfProfCamBtn">📸 Kamera</button>
+                  <button type="button" class="btn btn--sm btn--glass" id="selfProfCamBtn">${ICONS.camera} Kamera</button>
                   <button type="button" class="btn btn--sm btn--glass" id="selfProfRemovePhotoBtn" style="color:var(--status-danger);${prof.avatar ? '' : 'display:none;'}">Hapus Foto</button>
                 </div>
               </div>
@@ -620,7 +631,7 @@
             <div id="selfProfCamBox" style="display:none;padding:10px;border-radius:12px;background:#0F172A;text-align:center;">
               <video id="selfProfVideo" autoplay playsinline muted style="width:100%;max-height:200px;border-radius:10px;object-fit:cover;transform:scaleX(-1);"></video>
               <div style="display:flex;justify-content:center;gap:8px;margin-top:8px;">
-                <button type="button" class="btn btn--sm btn--success" id="selfProfSnapBtn">📸 Ambil Foto Ini</button>
+                <button type="button" class="btn btn--sm btn--success" id="selfProfSnapBtn">${ICONS.camera} Ambil Foto</button>
                 <button type="button" class="btn btn--sm btn--glass" style="background:rgba(255,255,255,0.15);color:#FFF;" id="selfProfCancelCamBtn">Tutup Kamera</button>
               </div>
             </div>
@@ -650,30 +661,29 @@
             ${canEditPosition ? `
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;">
                 <div class="form-group">
-                  <label class="form-label" for="selfProfPosition">Jabatan / Title (${prof.role === 'SUPER_ADMIN' ? 'Super Admin' : 'HR'})</label>
+                  <label class="form-label" for="selfProfPosition">Jabatan</label>
                   <input type="text" id="selfProfPosition" class="form-control" value="${String(prof.position || '').replace(/"/g, '&quot;')}" />
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Departemen Terdaftar</label>
+                  <label class="form-label">Departemen</label>
                   <input type="text" class="form-control" value="${String(prof.dept || '-').replace(/"/g, '&quot;')}" disabled />
                 </div>
               </div>
             ` : `
               <div style="padding:10px 13px;border-radius:11px;background:#F8FAFC;border:1px solid var(--border-subtle);font-size:0.76rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <span>Penempatan Resmi: <strong style="color:var(--text-primary);">${prof.position || 'Karyawan'} • ${prof.dept}</strong></span>
+                <span>Jabatan &amp; Divisi: <strong style="color:var(--text-primary);">${prof.position || 'Karyawan'} • ${prof.dept}</strong></span>
                 <span class="badge badge--info">Dikelola HR</span>
               </div>
             `}
           </div>
 
-          <!-- PANEL TAB 2: UBAH KATA SANDI (2 LANGKAH BERSIH & MODERN) -->
+          <!-- PANEL TAB 2: UBAH KATA SANDI (2 LANGKAH) -->
           <div id="profPanelSecurity" style="display:none;flex-direction:column;gap:14px;">
-            <!-- TAHAP 1: VERIFIKASI KATA SANDI LAMA -->
             <div id="pwdStep1Card" style="padding:16px;border-radius:14px;background:rgba(248,250,252,0.95);border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div>
-                  <div style="font-size:0.84rem;font-weight:800;color:var(--text-primary);">Langkah 1 — Verifikasi Kata Sandi Lama</div>
-                  <div style="font-size:0.74rem;color:var(--text-secondary);margin-top:2px;">Demi keamanan akun, masukkan kata sandi Anda saat ini sebelum membuat sandi baru.</div>
+                  <div style="font-size:0.84rem;font-weight:800;color:var(--text-primary);">Verifikasi Kata Sandi Lama</div>
+                  <div style="font-size:0.74rem;color:var(--text-secondary);margin-top:2px;">Masukkan sandi saat ini untuk membuka pengaturan sandi baru.</div>
                 </div>
                 <span class="badge badge--info">Langkah 1 / 2</span>
               </div>
@@ -681,25 +691,24 @@
               <div class="form-group" style="margin:0;">
                 <label class="form-label" for="selfProfOldPwd">Kata Sandi Saat Ini <span class="req">*</span></label>
                 <div class="pwd-field">
-                  <input type="password" id="selfProfOldPwd" class="form-control mono" placeholder="Masukkan kata sandi lama Anda..." autocomplete="current-password" />
+                  <input type="password" id="selfProfOldPwd" class="form-control mono" placeholder="Masukkan kata sandi lama..." autocomplete="current-password" />
                   <button type="button" class="pwd-field__toggle" id="selfProfToggleOldPwd" aria-label="Lihat Kata Sandi" title="Lihat Kata Sandi">${ICON_EYE_OPEN}</button>
                 </div>
                 <div id="selfProfOldPwdMsg" style="display:none;font-size:0.75rem;font-weight:600;margin-top:6px;"></div>
               </div>
 
               <button type="button" class="btn btn--primary" id="selfProfVerifyOldBtn" style="width:100%;justify-content:center;">
-                Verifikasi Kata Sandi Lama →
+                Verifikasi Kata Sandi →
               </button>
             </div>
 
-            <!-- TAHAP 2: INPUT KATA SANDI BARU (MUNCUL SETELAH VERIFIKASI BERHASIL) -->
             <div id="pwdStep2Card" style="display:none;flex-direction:column;gap:13px;padding:16px;border-radius:14px;background:linear-gradient(135deg, rgba(16,185,129,0.05), rgba(79,70,229,0.05));border:1px solid rgba(16,185,129,0.32);">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed rgba(16,185,129,0.35);">
                 <div style="display:flex;align-items:center;gap:8px;">
-                  <span class="badge badge--active">✓ Sandi Lama Terverifikasi</span>
+                  <span class="badge badge--active">Terverifikasi</span>
                   <span style="font-size:0.75rem;font-weight:700;color:var(--text-secondary);">Langkah 2 / 2</span>
                 </div>
-                <button type="button" id="selfProfResetStepBtn" style="font-size:0.73rem;font-weight:700;color:var(--color-primary);">← Ulangi Verifikasi</button>
+                <button type="button" id="selfProfResetStepBtn" style="font-size:0.73rem;font-weight:700;color:var(--color-primary);">← Ulangi</button>
               </div>
 
               <div class="form-group" style="margin:0;">
@@ -820,9 +829,9 @@
     function updateFooterConfirmLabel() {
       if (!confirmFooterBtn) return;
       if (activeModalTab === 'security') {
-        confirmFooterBtn.textContent = oldPwdVerified ? 'Simpan Sandi Baru →' : 'Verifikasi Sandi Lama →';
+        confirmFooterBtn.textContent = oldPwdVerified ? 'Simpan Sandi Baru' : 'Verifikasi Sandi';
       } else {
-        confirmFooterBtn.textContent = 'Simpan Profil →';
+        confirmFooterBtn.textContent = 'Simpan Profil';
       }
     }
 
@@ -957,7 +966,7 @@
       if (!enteredOld) {
         oldPwdVerified = false;
         if (oldPwdMsg) {
-          oldPwdMsg.textContent = '✕ Mohon masukkan kata sandi saat ini terlebih dahulu.';
+          oldPwdMsg.textContent = 'Masukkan kata sandi saat ini terlebih dahulu.';
           oldPwdMsg.style.color = '#DC2626';
           oldPwdMsg.style.display = 'block';
         }
@@ -978,7 +987,7 @@
       } else {
         oldPwdVerified = false;
         if (oldPwdMsg) {
-          oldPwdMsg.textContent = '✕ Kata sandi saat ini tidak sesuai. Silakan coba lagi.';
+          oldPwdMsg.textContent = 'Kata sandi saat ini tidak sesuai.';
           oldPwdMsg.style.color = '#DC2626';
           oldPwdMsg.style.display = 'block';
         }
@@ -996,10 +1005,10 @@
       }
       matchHint.style.display = 'block';
       if (np.length >= 4 && np === cp) {
-        matchHint.textContent = '✓ Kata sandi baru cocok dan siap disimpan.';
+        matchHint.textContent = 'Kata sandi cocok.';
         matchHint.style.color = '#059669';
       } else if (np !== cp) {
-        matchHint.textContent = '✕ Konfirmasi kata sandi belum sama.';
+        matchHint.textContent = 'Konfirmasi kata sandi belum sama.';
         matchHint.style.color = '#DC2626';
       } else {
         matchHint.textContent = 'Minimal 4 karakter.';
@@ -1050,6 +1059,7 @@
   document.addEventListener('DOMContentLoaded', initShell);
 
   window.AuraApp = {
+    ICONS,
     getBasePath,
     resolveAssetUrl,
     formatRupiah,
