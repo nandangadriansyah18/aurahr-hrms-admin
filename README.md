@@ -3,7 +3,7 @@
 Proyek **Pemrograman Web 2** — Aplikasi *Human Resource Management System* (**HRMS**) bergaya **Modern Enterprise Light Glassmorphism** dengan arsitektur **3 Role Terintegrasi** (*Super Admin*, *HR Management*, dan *Portal Mandiri Karyawan / ESS*) serta penyimpanan **Hybrid Dual-Mode** (*MySQL + PHP REST API* di XAMPP lokal & *`localStorage` Persistence* otomatis di GitHub Pages).
 
 ## Tautan Proyek & Dokumentasi
-- **Live Website Fullstack — PHP & MySQL (InfinityFree):** https://aurahr-hrms.wuaze.com
+- **Live Website Fullstack (InfinityFree):** https://aurahr-hrms.wuaze.com
 - **Live Website (GitHub Pages):** https://nandangadriansyah18.github.io/aurahr-hrms-admin/
 - **Repository GitHub:** https://github.com/nandangadriansyah18/aurahr-hrms-admin
 - **Dokumentasi Perancangan (ERD 9 Tabel, User Flow, & UI Architecture):** [`docs/perancangan.md`](./docs/perancangan.md)
